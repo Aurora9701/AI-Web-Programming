@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>飯糰小精靈的命運轉盤</title>
+    <meta
+      name="claude:search"
+      content="柔和馬卡龍暖色系的台灣美食命運轉盤。有會變表情、會說話的飯糰小精靈陪你轉盤，結果附幸運指數與加碼任務，可篩選、排除、收藏、新增口袋名單並一鍵搜尋附近店家。類似今天吃什麼抽籤器。"
+    />
+    <!-- 載入外部樣式表 -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <!-- 標題列與音效開關 -->
+      <header>
+        <button id="snd" aria-label="音效開關">🔊</button>
+        <h1>飯糰小精靈的命運轉盤</h1>
+      </header>
+
+      <!-- 飯糰小精靈（SVG 繪製）與對話框；臉上的表情由 JS 寫入 #fc -->
+      <div class="mas">
+        <svg id="face" viewBox="0 0 80 80">
+          <path
+            d="M40 6 C60 6 74 46 74 58 C74 70 60 76 40 76 C20 76 6 70 6 58 C6 46 20 6 40 6Z"
+            fill="#f2ebdf"
+            stroke="#c9bba8"
+            stroke-width="2.5"
+          />
+          <rect x="26" y="52" width="28" height="20" rx="4" fill="#5c6659" opacity=".9" />
+          <circle cx="21" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
+          <circle cx="59" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
+          <g id="fc" stroke="#4a423b" stroke-width="3" stroke-linecap="round" fill="none"></g>
+        </svg>
+        <div class="bub" id="say"></div>
+      </div>
+
+      <div class="card">
+        <!-- 篩選區：按鈕由 JS 動態產生 -->
+        <p class="lbl">類別（可複選）</p>
+        <div class="chips" id="cats"></div>
+        <p class="lbl">預算</p>
+        <div class="chips" id="prices"></div>
+      </div>
+
+      <div class="card">
+        <!-- 轉盤區：指針（SVG）＋ 轉盤（Canvas）＋ 中央 GO 按鈕 -->
+        <div class="wheelwrap">
+          <svg class="ptr" viewBox="0 0 34 44">
+            <path
+              d="M17 44 L2 12 A17 17 0 1 1 32 12 Z"
+              fill="#e07a5f"
+              stroke="#f6f1e9"
+              stroke-width="3"
+            />
+            <circle cx="17" cy="14" r="5" fill="#f6f1e9" />
+          </svg>
+          <canvas id="c"></canvas>
+          <button class="hub" id="go">GO</button>
+        </div>
+        <p class="cnt" id="cnt"></p>
+      </div>
+
+      <div class="card">
+        <!-- 口袋名單：輸入自己想吃的店或食物 -->
+        <p class="lbl">新增口袋名單</p>
+        <div class="row">
+          <input id="nm" placeholder="例如：巷口那家麵店" maxlength="12" /><button
+            class="btn"
+            id="add"
+          >
+            加入
+          </button>
+        </div>
+        <div class="chips" id="mine" style="margin-top: 10px"></div>
+        <p class="lbl">已排除（本次）</p>
+        <div class="chips" id="exc"></div>
+      </div>
+
+      <div class="card">
+        <!-- 統計、收藏與最近抽到的紀錄 -->
+        <p class="lbl">🏆 命運統計</p>
+        <div id="stat" class="mute" style="font-size: 0.92rem"></div>
+        <p class="lbl">⭐ 我的收藏</p>
+        <ul id="fav"></ul>
+        <p class="lbl">🕘 最近抽到</p>
+        <ul id="hist"></ul>
+      </div>
+    </main>
+
+    <!-- 結果彈窗：平常隱藏，抽中後由 JS 加上 on 顯示 -->
+    <div id="ov">
+      <div class="modal">
+        <div class="big" id="mE"></div>
+        <div class="nm" id="mN"></div>
+        <div class="mute" id="mC"></div>
+        <div style="margin-top: 8px">今日幸運指數 <span class="star" id="mS"></span></div>
+        <div class="quest" id="mQ"></div>
+        <div class="ms">
+          <a class="btn" id="mp" target="_blank" rel="noopener">🗺️ 找附近店家</a>
+          <div class="row">
+            <button class="btn alt" id="mx" style="flex: 1">🚫 不要這個</button
+            ><button class="btn alt" id="mf" style="flex: 1">⭐ 收藏</button>
+          </div>
+          <button class="btn alt" id="mc">關閉</button>
+        </div>
+      </div>
+    </div>
+    <!-- 彩帶特效專用畫布 -->
+    <canvas id="fx"></canvas>
+
+    <!-- 載入主程式（放在最後，確保上面的元素都已存在） -->
+    <script src="script.js"></script>
+  </body>
+</html>
