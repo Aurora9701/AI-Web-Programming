@@ -1,0 +1,386 @@
+/* ==========================================================
+ * 1. 主題與整體：配色變數、深色模式、背景、標題
+ * ========================================================== */
+/* 主題色變數：整體配色（背景、卡片、文字、強調色、邊線） */
+:root {
+  --bg1: #fff4e8;
+  --bg2: #fbdccb;
+  --card: rgba(255, 252, 248, 0.9);
+  --ink: #4a3a35;
+  --mute: #9a8378;
+  --accent: #e07a5f;
+  --line: #f1d5c4;
+  --chip: #fff4ea;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* 深色模式：系統設為深色時自動套用另一組顏色 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg1: #2b2826;
+    --bg2: #3a3430;
+    --card: rgba(54, 50, 47, 0.88);
+    --ink: #ece4da;
+    --mute: #b3a699;
+    --accent: #f09a80;
+    --line: #51493f;
+    --chip: #2f2b28;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg1: #2b2826;
+  --bg2: #3a3430;
+  --card: rgba(54, 50, 47, 0.88);
+  --ink: #ece4da;
+  --mute: #b3a699;
+  --accent: #f09a80;
+  --line: #51493f;
+  --chip: #2f2b28;
+  color-scheme: dark;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+* {
+  box-sizing: border-box;
+}
+/* 整體背景：兩個柔和光暈疊在漸層上，內文字型優先使用繁體中文字型 */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(255, 200, 170, 0.55), transparent 40%),
+    radial-gradient(circle at 90% 30%, rgba(255, 225, 150, 0.45), transparent 38%),
+    linear-gradient(165deg, var(--bg1), var(--bg2)) fixed;
+  color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  line-height: 1.5;
+}
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 18px 16px 44px;
+}
+header {
+  text-align: center;
+  position: relative;
+}
+h1 {
+  font-size: 1.6rem;
+  margin: 4px 0 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+/* 右上角的音效開關按鈕 */
+#snd {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+/* ==========================================================
+ * 2. 小精靈：角色、對話框與動畫
+ * ========================================================== */
+/* 小精靈區塊：左邊角色、右邊對話框 */
+.mas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+#face {
+  width: 68px;
+  height: 68px;
+  flex: none;
+}
+/* 小精靈動畫：wob 左右搖晃（轉動中）、hop 往上跳（抽中時） */
+#face.wob {
+  animation: wob 0.35s infinite alternate;
+}
+@keyframes wob {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+#face.hop {
+  animation: hop 0.5s 2;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+/* 對話框，:before 偽元素做出指向小精靈的小三角形 */
+.bub {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 9px 13px;
+  font-size: 0.92rem;
+  flex: 1;
+}
+.bub:before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  background: var(--card);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+/* ==========================================================
+ * 3. 共用元件：卡片、篩選按鈕、輸入框、一般按鈕、清單
+ * ========================================================== */
+/* 卡片：半透明白底、圓角、淡淡陰影 */
+.card {
+  background: var(--card);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 14px rgba(90, 70, 50, 0.08);
+}
+.lbl {
+  font-size: 0.8rem;
+  color: var(--mute);
+  margin: 12px 0 6px;
+}
+.lbl:first-child {
+  margin-top: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 篩選按鈕（膠囊形），.on 代表已選取 */
+.chip {
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--ink);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+/* ==========================================================
+ * 4. 轉盤：容器、指針、GO 按鈕
+ * ========================================================== */
+/* 轉盤容器：維持正方形，指針與 GO 按鈕疊在 Canvas 上方 */
+.wheelwrap {
+  position: relative;
+  width: min(100%, 380px);
+  aspect-ratio: 1;
+  margin: 6px auto 0;
+}
+#c {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* 紅色指針，固定在轉盤正上方 */
+.ptr {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 34px;
+  height: 44px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+}
+/* 中央圓形 GO 按鈕，按下時縮小、停用時變灰 */
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 23%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid #f6f1e9;
+  background: radial-gradient(circle at 35% 30%, #f5b09a, var(--accent));
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+.hub:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+.hub:disabled {
+  filter: grayscale(0.5);
+  cursor: default;
+}
+.cnt {
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.85rem;
+  margin: 10px 0 0;
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+}
+/* 通用按鈕：實心（預設）與外框（.alt）兩種 */
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+}
+.btn.alt {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 6px 3px 12px;
+  font-size: 0.85rem;
+}
+.tag button {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.92rem;
+}
+li:last-child {
+  border: 0;
+}
+.mute {
+  color: var(--mute);
+}
+/* ==========================================================
+ * 5. 結果彈窗與彩帶畫布
+ * ========================================================== */
+/* 結果彈窗：全螢幕半透明遮罩，加上 .on 才顯示 */
+#ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(50, 42, 35, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 20px;
+}
+#ov.on {
+  display: flex;
+}
+.modal {
+  background: var(--bg1);
+  border-radius: 26px;
+  padding: 24px 22px 18px;
+  width: min(100%, 340px);
+  text-align: center;
+  animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+/* 彈窗出現時的「彈跳放大」動畫 */
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.big {
+  font-size: 4rem;
+  line-height: 1.1;
+}
+.nm {
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin: 6px 0 2px;
+}
+.star {
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.quest {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+.ms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ms a {
+  text-decoration: none;
+  text-align: center;
+}
+/* 彩帶畫布：蓋滿整個畫面但不擋住點擊（pointer-events: none） */
+#fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+}
