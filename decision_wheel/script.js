@@ -151,6 +151,8 @@ const ui = {
   goButton: $("go"),           // 中央 GO 按鈕
   countText: $("cnt"),         // 「符合條件 N 項」提示
   soundButton: $("sound"),       // 音效開關
+  musicButton: $("music"),     // 背景音樂開關
+  bgm: $("bgm"),               // 背景音樂
   nameInput: $("nm"),          // 新增名單的輸入框
   addButton: $("add"),         // 加入按鈕
   customBox: $("mine"),        // 自訂名單顯示區
@@ -257,7 +259,6 @@ function playTone(frequency, duration, volume) {
     oscillator.stop(audioCtx.currentTime + duration);
   } catch (e) {}
 }
-
 
 /* ==========================================================================
  *  7. 篩選與內容：決定「轉盤上放哪些食物」
@@ -392,19 +393,35 @@ function drawWheel() {
     let label = food[0];
     if (label.length > 6) label = label.slice(0, 5) + "…"; // 太長就截斷
 
+    // 文字可以使用的範圍：從「中央 GO 按鈕外緣」到「表情符號左邊」
+    const hubEdge = size * 0.115 + 12;          // GO 按鈕半徑 + 一點空隙
+    const emojiSize = size * 0.065;             // 表情符號大小
+    const emojiX = radius - size * 0.025;       // 表情符號靠右端的位置
+    const textRight = emojiX - emojiSize - 6;   // 文字右端（和表情符號之間留 6px 空隙）
+    const maxTextWidth = Math.max(textRight - hubEdge, 20); // 文字最多能用的寬度（至少 20，避免變成負數）
+
     ctx.save();
     ctx.translate(center, center);
     ctx.rotate(rotation + (i + 0.5) * slice); // 轉到這一格的中線方向
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.font = "700 " + size * 0.05 + "px sans-serif";
+
+    // 先用標準字級量寬度，太寬就等比例縮小，保證不蓋到按鈕
+    let fontSize = size * 0.05;
+    ctx.font = "700 " + fontSize + "px sans-serif";
+    const textWidth = ctx.measureText(label).width;
+    if (textWidth > maxTextWidth) {
+      fontSize = fontSize * (maxTextWidth / textWidth);
+      ctx.font = "700 " + fontSize + "px sans-serif";
+    }
+
     ctx.fillStyle = "#fffaf2";
     ctx.shadowColor = "rgba(60,45,30,.45)";   // 文字陰影，提高可讀性
     ctx.shadowBlur = 3;
-    ctx.fillText(label, radius - size * 0.1, 0);
+    ctx.fillText(label, textRight, 0);
     ctx.shadowBlur = 0;
-    ctx.font = size * 0.07 + "px sans-serif";
-    ctx.fillText(food[1], radius - size * 0.025, 0);
+    ctx.font = emojiSize + "px sans-serif";
+    ctx.fillText(food[1], emojiX, 0);
     ctx.restore();
   }
 
@@ -682,6 +699,24 @@ ui.soundButton.onclick = () => {
   isMuted = !isMuted;
   ui.soundButton.textContent = isMuted ? "🔇" : "🔊";
   saveData();
+};
+
+// 背景音樂開關：瀏覽器不允許自動播放，必須由使用者按一下才會開始
+ui.bgm.volume = 0.4; // 音量 0~1，背景音樂小聲一點比較舒服
+ui.musicButton.onclick = () => {
+  if (ui.bgm.paused) {
+    // play() 會回傳 Promise；找不到音檔或被瀏覽器擋住時用 catch 接住，避免出錯
+    ui.bgm.play().then(() => {
+      ui.musicButton.textContent = "⏸️";
+      ui.musicButton.classList.add("playing"); // 套用 CSS 的「播放中」外框
+    }).catch(() => {
+      ui.speech.textContent = "找不到音樂檔 City Sync BGM.mp3，請確認檔案放在同一個資料夾";
+    });
+  } else {
+    ui.bgm.pause();
+    ui.musicButton.textContent = "🎵";
+    ui.musicButton.classList.remove("playing");
+  }
 };
 
 ui.goButton.onclick = spin; // GO 按鈕開始轉動
