@@ -19,27 +19,27 @@
 /* 深色模式：系統設為深色時自動套用另一組顏色 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg1: #2b2826;
-    --bg2: #3a3430;
-    --card: rgba(54, 50, 47, 0.88);
-    --ink: #ece4da;
-    --mute: #b3a699;
-    --accent: #f09a80;
-    --line: #51493f;
-    --chip: #2f2b28;
+    --bg1: #131126;
+    --bg2: #1f1b3d;
+    --card: rgba(30, 30, 43, 0.88);
+    --ink: #f3f0ff;
+    --mute: #9e96c7;
+    --accent: #8661b8;
+    --line: #38306b;
+    --chip: #282152;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg1: #2b2826;
-  --bg2: #3a3430;
-  --card: rgba(54, 50, 47, 0.88);
-  --ink: #ece4da;
-  --mute: #b3a699;
-  --accent: #f09a80;
-  --line: #51493f;
-  --chip: #2f2b28;
-  color-scheme: dark;
+    --bg1: #131126;
+    --bg2: #1f1b3d;
+    --card: rgba(30, 30, 43, 0.88);
+    --ink: #f3f0ff;
+    --mute: #9e96c7;
+    --accent: #8661b8;
+    --line: #38306b;
+    --chip: #282152;
+    color-scheme: dark;
 }
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
