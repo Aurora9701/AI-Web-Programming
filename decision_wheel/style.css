@@ -161,8 +161,7 @@ h1 {
  * 3. 共用元件：卡片、篩選按鈕、輸入框、一般按鈕、清單
  * ========================================================== */
 /* 卡片：半透明白底、圓角、淡淡陰影 */
-.card,
-.list {
+.card {
   background: var(--card);
   backdrop-filter: blur(6px);
   border: 1px solid var(--line);
@@ -199,7 +198,7 @@ h1 {
 .chip.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: #ffffff;
 }
 /* ==========================================================
  * 4. 轉盤：容器、指針、GO 按鈕
