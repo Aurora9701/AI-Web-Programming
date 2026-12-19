@@ -25,43 +25,58 @@
 // 價位：1 = $（平價）、2 = $$（小奢）、3 = $$$（大餐）
 // 想新增食物，只要在這裡多加一行即可
 const FOODS = [
-  ["蛋餅", "🥞", "早餐", 1],
-  ["燒餅油條", "🥖", "早餐", 1],
-  ["飯糰", "🍙", "早餐", 1],
-  ["蘿蔔糕", "🍘", "早餐", 1],
-  ["厚片吐司", "🍞", "早餐", 1],
-  ["滷肉飯", "🍚", "正餐", 1],
-  ["牛肉麵", "🍜", "正餐", 2],
-  ["雞肉飯", "🍗", "正餐", 1],
-  ["排骨便當", "🍱", "正餐", 2],
-  ["水餃", "🥟", "正餐", 1],
-  ["咖哩飯", "🍛", "正餐", 2],
-  ["麻辣火鍋", "🍲", "正餐", 3],
-  ["燒肉", "🥩", "正餐", 3],
-  ["蚵仔煎", "🍳", "小吃", 1],
-  ["大腸包小腸", "🌭", "小吃", 1],
-  ["臭豆腐", "🍢", "小吃", 1],
-  ["鹽酥雞", "🍤", "小吃", 1],
-  ["小籠包", "🥟", "小吃", 2],
-  ["肉圓", "🍡", "小吃", 1],
-  ["珍珠奶茶", "🧋", "飲料甜點", 1],
-  ["豆花", "🍮", "飲料甜點", 1],
-  ["芒果冰", "🍧", "飲料甜點", 2],
-  ["地瓜圓", "🍠", "飲料甜點", 1],
+  // --- 早餐 ---
+  ["蛋餅", "🥞", "早餐", 40],
+  ["燒餅油條", "🥖", "早餐", 65],
+  ["飯糰", "🍙", "早餐", 55],
+  ["蘿蔔糕", "🍘", "早餐", 40],
+  ["厚片吐司", "🍞", "早餐", 45],
+  ["蛋堡", "🍔", "早餐", 50],
+  // --- 正餐 ---
+  ["滷肉飯", "🍚", "正餐", 70],
+  ["雞肉飯", "🍗", "正餐", 80],
+  ["水餃", "🥟", "正餐", 80],
+  ["自助餐", "🥗", "正餐", 120],
+  ["排骨便當", "🍱", "正餐", 120],
+  ["咖哩飯", "🍛", "正餐", 150],
+  ["牛肉麵", "🍜", "正餐", 230],
+  ["義大利麵", "🍝", "正餐", 260],
+  ["日式拉麵", "🍜", "正餐", 280],
+  ["鐵板燒", "🥘", "正餐", 350],
+  ["牛排", "🥩", "正餐", 350],
+  ["麻辣火鍋", "🍲", "正餐", 400],
+  ["熱炒", "🥬", "正餐", 400],
+  ["燒肉", "🍖", "正餐", 800],
+  ["無菜單料理", "🍣", "正餐", 1600],
+  // --- 小吃 ---
+  ["肉圓", "🍡", "小吃", 50],
+  ["大腸包小腸", "🌭", "小吃", 70],
+  ["臭豆腐", "🍢", "小吃", 70],
+  ["蚵仔煎", "🍳", "小吃", 80],
+  ["鍋貼", "🥟", "小吃", 80],
+  ["鹽酥雞", "🍤", "小吃", 100],
+  ["小籠包", "🥟", "小吃", 150],
+  // --- 飲料甜點 ---
+  ["豆花", "🍮", "飲料甜點", 50],
+  ["地瓜圓", "🍠", "飲料甜點", 50],
+  ["雞蛋糕", "🥚", "飲料甜點", 50],
+  ["珍珠奶茶", "🧋", "飲料甜點", 60],
+  ["鬆餅", "🧇", "飲料甜點", 150],
+  ["芒果冰", "🍧", "飲料甜點", 180],
 ];
 
 // 篩選按鈕的類別（最後一個是使用者自己新增的口袋名單）
 const CATEGORIES = ["早餐", "正餐", "小吃", "飲料甜點", "我的名單"];
 const CUSTOM_CATEGORY = "我的名單";
 
-// 預算按鈕：[顯示文字, 價位上限]，0 代表不限
+// 預算按鈕：[顯示文字, 價格下限, 價格上限]（新台幣元）
+// 價格要「大於下限、小於等於上限」才會出現；上限 0 代表沒有上限
 const BUDGETS = [
-  ["不限", 0],
-  ["$ 平價", 1],
-  ["$$ 小奢", 2],
-  ["$$$ 大餐", 3],
+  ["不限", 0, 0],
+  ["$ 平價（100 內）", 0, 100],
+  ["$$ 小奢（100～300）", 100, 300],
+  ["$$$ 大餐（300 以上）", 300, 0],
 ];
-
 // 轉盤扇形與彩帶共用的 8 種顏色，依序循環使用
 const COLORS = [
   "#e8836b", "#eda840", "#7fb592", "#5aaeb0",
@@ -186,7 +201,7 @@ let drawCounts = {};                           // 各食物被抽到的次數：
 let isMuted = false;                           // 是否靜音
 
 let selectedCategories = new Set(CATEGORIES);  // 目前勾選的類別
-let maxPrice = 0;                              // 預算上限（0 = 不限）
+let budget = BUDGETS[0];                       // 目前選的預算（預設不限）
 let excluded = new Set();                      // 本次按過「不要這個」的食物
 let wheelItems = [];                           // 目前放在轉盤上的食物名稱
 let currentFood = null;                        // 最近一次抽中的食物
@@ -282,13 +297,13 @@ function renderFilters() {
     ui.categoryBox.appendChild(button);
   });
 
-  ui.budgetBox.innerHTML = "";
-  BUDGETS.forEach(([label, limit]) => {
+    ui.budgetBox.innerHTML = "";
+  BUDGETS.forEach((item) => {
     const button = document.createElement("button");
-    button.className = "chip" + (maxPrice === limit ? " on" : "");
-    button.textContent = label;
+    button.className = "chip" + (budget === item ? " on" : "");
+    button.textContent = item[0];
     button.onclick = () => {
-      maxPrice = limit; // 預算只能單選
+      budget = item; // 預算只能單選
       renderFilters();
       rebuildWheel();
     };
@@ -300,9 +315,10 @@ function renderFilters() {
 function getAvailableFoods() {
   const customList = customFoods.map((name) => [name, "🍽️", CUSTOM_CATEGORY, 0]);
   return FOODS.concat(customList)
-    .filter(([name, , category, price]) => {
+      .filter(([name, , category, price]) => {
+      const [, min, max] = budget;
       const categoryOk = selectedCategories.has(category);
-      const budgetOk = !maxPrice || price === 0 || price <= maxPrice; // 自訂項目價位 0，不受預算限制
+      const budgetOk = price === 0 || (price > min && (!max || price <= max)); // 自訂項目價格為 0，不受預算限制
       const notExcluded = !excluded.has(name);
       return categoryOk && budgetOk && notExcluded;
     })
@@ -515,7 +531,7 @@ function showResult(name) {
   ui.resultEmoji.textContent = food[1];
   ui.resultName.textContent = name;
   ui.resultInfo.textContent =
-    food[2] === CUSTOM_CATEGORY ? "我的口袋名單" : food[2] + (food[3] ? "・" + "$".repeat(food[3]) : "");
+    food[2] === CUSTOM_CATEGORY ? "我的口袋名單" : food[2] + (food[3] ? "・約 NT$" + food[3] : "");
   ui.resultStars.textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
   ui.resultQuest.textContent = "🎯 加碼任務：" + pick(QUESTS);
   ui.mapLink.href = "https://www.google.com/maps/search/" + encodeURIComponent(name); // 開 Google 地圖搜尋
