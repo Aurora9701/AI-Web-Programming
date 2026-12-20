@@ -39,10 +39,14 @@
 
     <!-- 篩選區：按鈕由 JS 動態產生 -->
     <div class="card">
+      <p class="label">情境（一鍵套用）</p>
+      <div class="chips" id="packs"></div>
       <p class="label">類別（可複選）</p>
       <div class="chips" id="cats"></div>
       <p class="label">預算</p>
       <div class="chips" id="prices"></div>
+      <p class="label">條件（會記住你的選擇）</p>
+      <div class="chips" id="rules"></div>
     </div>
 
     <!-- 轉盤區：指針（SVG）＋ 轉盤（Canvas）＋ 中央 GO 按鈕 -->
@@ -71,7 +75,7 @@
         <button class="btn" id="add">加入</button>
       </div>
       <div class="chips" id="mine" style="margin-top: 10px"></div>
-        <p class="label">已排除（本次）</p>
+        <p class="label">已排除（會記住，按 ↺ 可恢復）</p>
       <div class="chips" id="exc"></div>
     </section>
 
@@ -117,3 +121,4 @@
 
   </body>
 </html>
+
