@@ -91,6 +91,37 @@ const BUDGETS = [
   ["$$ 小奢（100～300）", 100, 300],
   ["$$$ 大餐（300 以上）", 300, 0],
 ];
+
+// 條件標籤：[代號, 按鈕文字, 判斷函式]
+// 判斷函式回傳 true 代表「這道食物可以留下」；標籤亮起來時才會套用
+// 做法很省力：不用幫每個食物貼標籤，直接看名字有沒有出現關鍵字
+const hasWord = (name, words) => words.some((w) => name.includes(w));
+
+// 外送方便的食物（名字要跟 FOODS 裡的一模一樣，想增減直接改這裡）
+const DELIVERY = [
+  "蛋餅", "漢堡", "三明治", "炒飯", "滷肉飯", "雞肉飯", "水餃", "排骨便當", "燒臘飯",
+  "咖哩飯", "披薩", "牛肉麵", "義大利麵", "日式拉麵", "麻辣火鍋", "熱炒",
+  "鍋貼", "雞排", "鹽酥雞", "滷味", "小籠包", "豆花", "咖啡", "珍珠奶茶", "鬆餅", "芒果冰",
+];
+
+const RULES = [
+  ["noBeef", "🚫 不吃牛", (name) => !hasWord(name, ["牛"])],
+  ["noNoodle", "🚫 不吃麵", (name) => !hasWord(name, ["麵"])],
+  ["noSpicy", "🚫 不吃辣", (name) => !hasWord(name, ["辣"])],
+  ["noSeafood", "🚫 不吃海鮮", (name) => !hasWord(name, ["蚵", "海鮮"])],
+  ["delivery", "🛵 外送方便", (name) => DELIVERY.includes(name)],
+];
+
+// 情境主題包：[按鈕文字, 要勾選的類別, 預算編號, 是否只要外送方便]
+// 預算編號對應上面的 BUDGETS：0 = 不限、1 = 平價、2 = 小奢、3 = 大餐
+const ALL = ["早餐", "正餐", "小吃", "飲料甜點", CUSTOM_CATEGORY];
+const PACKS = [
+  ["💰 月底省錢", ALL, 1, false],
+  ["🌙 宵夜時間", ["小吃", "飲料甜點", CUSTOM_CATEGORY], 0, false],
+  ["🛵 懶得走遠", ALL, 0, true],
+  ["🎉 犒賞自己", ["正餐", CUSTOM_CATEGORY], 3, false],
+];
+
 // 轉盤扇形與彩帶共用的 8 種顏色，依序循環使用
 const COLORS = [
   "#e8836b", "#eda840", "#7fb592", "#5aaeb0",
@@ -176,6 +207,8 @@ const ui = {
   speech: $("say"),            // 小精靈的對話框
   categoryBox: $("cats"),      // 類別按鈕區
   budgetBox: $("prices"),      // 預算按鈕區
+  packBox: $("packs"),         // 情境主題包按鈕區
+  ruleBox: $("rules"),         // 條件標籤按鈕區（不吃牛、外送方便…）
   canvas: $("c"),              // 轉盤畫布
   goButton: $("go"),           // 中央 GO 按鈕
   countText: $("cnt"),         // 「符合條件 N 項」提示
@@ -217,7 +250,8 @@ let isMuted = false;                           // 是否靜音
 
 let selectedCategories = new Set(CATEGORIES);  // 目前勾選的類別
 let budget = BUDGETS[0];                       // 目前選的預算（預設不限）
-let excluded = new Set();                      // 本次按過「不要這個」的食物
+let excluded = new Set();                      // 按過「不要這個」的食物（會記住）
+let activeRules = new Set();                   // 目前亮著的條件標籤（會記住）
 let wheelItems = [];                           // 目前放在轉盤上的食物名稱
 let currentFood = null;                        // 最近一次抽中的食物
 
@@ -233,6 +267,8 @@ function loadData() {
     favorites = JSON.parse(localStorage.getItem("w3f") || "[]");
     drawCounts = JSON.parse(localStorage.getItem("w3n") || "{}");
     isMuted = localStorage.getItem("w3m") === "1";
+    excluded = new Set(JSON.parse(localStorage.getItem("w3x") || "[]"));
+    activeRules = new Set(JSON.parse(localStorage.getItem("w3r") || "[]"));
   } catch (e) {}
 }
 
@@ -244,6 +280,8 @@ function saveData() {
     localStorage.setItem("w3f", JSON.stringify(favorites));
     localStorage.setItem("w3n", JSON.stringify(drawCounts));
     localStorage.setItem("w3m", isMuted ? "1" : "0");
+    localStorage.setItem("w3x", JSON.stringify([...excluded]));
+    localStorage.setItem("w3r", JSON.stringify([...activeRules]));
   } catch (e) {}
 }
 
@@ -296,6 +334,29 @@ function playTone(frequency, duration, volume) {
 
 // 產生「類別」與「預算」兩排按鈕；點擊後更新條件並重建轉盤
 function renderFilters() {
+  // 情境主題包：一鍵設好類別與預算；目前條件剛好相符的會亮起來
+  ui.packBox.innerHTML = "";
+  PACKS.forEach(([name, categories, budgetIndex, delivery]) => {
+    const button = document.createElement("button");
+    const active =
+      budget === BUDGETS[budgetIndex] &&
+      categories.length === selectedCategories.size &&
+      categories.every((c) => selectedCategories.has(c)) &&
+      activeRules.has("delivery") === delivery;
+    button.className = "chip" + (active ? " on" : "");
+    button.textContent = name;
+    button.onclick = () => {
+      if (isSpinning) return; // 轉動中不能換條件
+      selectedCategories = new Set(categories);
+      budget = BUDGETS[budgetIndex];
+      delivery ? activeRules.add("delivery") : activeRules.delete("delivery"); // 其他「不吃…」標籤不受影響
+      saveData();
+      renderFilters();
+      rebuildWheel();
+      setMood("idle", "已切換成「" + name + "」！");
+    };
+    ui.packBox.appendChild(button);
+  });
   ui.categoryBox.innerHTML = "";
   CATEGORIES.forEach((category) => {
     const button = document.createElement("button");
@@ -324,6 +385,22 @@ function renderFilters() {
     };
     ui.budgetBox.appendChild(button);
   });
+
+  // 條件標籤：可以多選，亮著就套用，選擇會被記住
+  ui.ruleBox.innerHTML = "";
+  RULES.forEach(([id, label]) => {
+    const button = document.createElement("button");
+    button.className = "chip" + (activeRules.has(id) ? " on" : "");
+    button.textContent = label;
+    button.onclick = () => {
+      if (isSpinning) return;
+      activeRules.has(id) ? activeRules.delete(id) : activeRules.add(id);
+      saveData();
+      renderFilters();
+      rebuildWheel();
+    };
+    ui.ruleBox.appendChild(button);
+  });
 }
 
 // 依目前條件（已選類別、預算、沒被排除）找出所有可以抽的食物名稱
@@ -335,7 +412,8 @@ function getAvailableFoods() {
       const categoryOk = selectedCategories.has(category);
       const budgetOk = price === 0 || (price > min && (!max || price <= max)); // 自訂項目價格為 0，不受預算限制
       const notExcluded = !excluded.has(name);
-      return categoryOk && budgetOk && notExcluded;
+      const rulesOk = RULES.every(([id, , pass]) => !activeRules.has(id) || pass(name)); // 亮著的條件都要通過
+      return categoryOk && budgetOk && notExcluded && rulesOk;
     })
     .map((food) => food[0]);
 }
@@ -573,6 +651,7 @@ ui.overlay.onclick = (event) => {
 // 「不要這個」：加入排除清單，重新洗牌，小精靈難過
 ui.rejectButton.onclick = () => {
   excluded.add(currentFood);
+  saveData(); // 記住排除清單
   closeResult();
   rebuildWheel();
   setMood("sad", excluded.size >= 3 ? SPEECH.tooPicky : pick(SPEECH.rejected));
@@ -681,6 +760,7 @@ function renderExcludedList() {
   ui.excludedBox.querySelectorAll("button").forEach((button) => {
     button.onclick = () => {
       excluded.delete(button.dataset.n);
+      saveData();
       rebuildWheel();
     };
   });
