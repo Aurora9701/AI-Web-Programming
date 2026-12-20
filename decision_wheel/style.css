@@ -1,5 +1,5 @@
 /* ==========================================================
- * 1. 全域配色：配色變數、深色模式、背景、標題
+ * 1. 全域配色：深色模式、背景、標題
  * ========================================================== */
 /* 主題色：全域配色（背景、卡片、文字、強調色、邊線） */
 :root {
@@ -51,6 +51,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh; /* 手機網址列會伸縮，dvh 較準；不支援的瀏覽器用上一行 */
   background:
     radial-gradient(circle at 15% 8%, rgba(255, 200, 170, 0.55), transparent 40%),
     radial-gradient(circle at 90% 30%, rgba(255, 225, 150, 0.45), transparent 38%),
@@ -60,16 +61,16 @@ body {
   line-height: 1.5;
 }
 main {
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 18px 16px 44px;
+  padding: 24px 24px 48px;
 }
 header {
   text-align: center;
   position: relative;
 }
 h1 {
-  font-size: 2rem;
+  font-size: 2.2rem;
   margin: 4px 0 10px;
   padding: 0 86px;
   letter-spacing: 0.08em;
@@ -206,7 +207,7 @@ h1 {
 /* 轉盤容器：維持正方形，指針與 GO 按鈕疊在 Canvas 上方 */
 .wheelwrap {
   position: relative;
-  width: min(100%, 380px);
+  width: min(100%, 420px);
   aspect-ratio: 1;
   margin: 6px auto 0;
 }
@@ -396,4 +397,86 @@ li:last-child {
   inset: 0;
   pointer-events: none;
   z-index: 30;
+}
+/* ==========================================================
+ * 6. 響應式版面：手機、觸控裝置、電腦
+ *    （基本樣式就是平板版，這裡只寫「不一樣」的地方）
+ * ========================================================== */
+/* 手機（寬度 600px 以下） */
+@media (max-width: 600px) {
+  main {
+    padding: 14px 12px 36px;
+  }
+  /* 標題靠左，右邊留位置給音樂與音效按鈕 */
+  h1 {
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 0 88px 0 0;
+  }
+  #face {
+    width: 56px;
+    height: 56px;
+  }
+  .card {
+    padding: 16px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  /* 輸入框字體至少 16px，iPhone 點擊時才不會自動放大畫面 */
+  input {
+    font-size: 16px;
+  }
+  /* 彈窗太高時可捲動，按鈕不會被切掉 */
+  #ov {
+    padding: 12px;
+  }
+  .modal {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+/* 觸控裝置（手機、平板）：按鈕加大，好點擊 */
+@media (hover: none) {
+  .chip {
+    min-height: 40px;
+  }
+  .btn {
+    min-height: 44px;
+  }
+  .tag button {
+    min-width: 28px;
+    min-height: 28px;
+  }
+}
+
+/* 電腦（寬度 1024px 以上）：兩欄排版
+   左欄：篩選 + 轉盤；右欄：口袋名單 + 統計紀錄 */
+@media (min-width: 1024px) {
+  main {
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  main > header {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  main > .mas {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  main > :nth-child(3) {
+    grid-area: 3 / 1; /* 篩選區 */
+  }
+  main > :nth-child(4) {
+    grid-area: 4 / 1; /* 轉盤 */
+  }
+  main > :nth-child(5) {
+    grid-area: 3 / 2; /* 口袋名單 */
+  }
+  main > :nth-child(6) {
+    grid-area: 4 / 2; /* 統計、收藏、最近抽到 */
+  }
 }
