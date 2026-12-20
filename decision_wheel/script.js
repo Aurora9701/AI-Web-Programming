@@ -181,6 +181,7 @@ const ui = {
   countText: $("cnt"),         // 「符合條件 N 項」提示
   soundButton: $("sound"),       // 音效開關
   musicButton: $("music"),     // 背景音樂開關
+  themeButton: $("theme"),     // 亮暗主題切換
   bgm: $("bgm"),               // 背景音樂
   nameInput: $("nm"),          // 新增名單的輸入框
   addButton: $("add"),         // 加入按鈕
@@ -748,6 +749,28 @@ ui.musicButton.onclick = () => {
     ui.musicButton.classList.remove("playing");
   }
 };
+
+// 亮暗主題切換：沒按過就跟著系統設定，按過之後會記住你的選擇
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const isDarkNow = () => {
+  const chosen = document.documentElement.dataset.theme; // CSS 靠 <html data-theme> 切換配色
+  return chosen ? chosen === "dark" : darkQuery.matches;
+};
+const updateThemeIcon = () => {
+  ui.themeButton.textContent = isDarkNow() ? "☀️" : "🌙"; // 深色時顯示太陽，淺色時顯示月亮
+};
+ui.themeButton.onclick = () => {
+  const next = isDarkNow() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("w3t", next); } catch (e) {}
+  updateThemeIcon();
+};
+try {
+  const saved = localStorage.getItem("w3t");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+} catch (e) {}
+updateThemeIcon();
+darkQuery.addEventListener("change", updateThemeIcon); // 系統主題改變時，圖示也跟著換
 
 ui.goButton.onclick = spin; // GO 按鈕開始轉動
 
