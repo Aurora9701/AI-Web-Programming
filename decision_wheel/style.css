@@ -77,7 +77,8 @@ h1 {
   font-weight: 700;
 }
 
-/* 右上角的音樂與音效開關按鈕 */
+/* 右上角的主題、音樂與音效開關按鈕 */
+#theme,
 #music,
 #sound {
   position: absolute;
@@ -96,6 +97,9 @@ h1 {
 }
 #sound {
   right: 0;   
+}
+#theme {
+  right: 92px;
 }
 #music.playing {
   border-color: var(--accent);
@@ -407,7 +411,7 @@ li:last-child {
   main {
     padding: 14px 12px 36px;
   }
-  /* 標題靠左，右邊留位置給音樂與音效按鈕；超過一行時兩行平均分配 */
+    /* 標題靠左，右邊留位置給音樂與音效按鈕；超過一行時兩行平均分配 */
   h1 {
     font-size: clamp(1.1rem, 5.6vw, 1.5rem);
     letter-spacing: 0.04em;
@@ -481,3 +485,4 @@ li:last-child {
     grid-area: 4 / 2; /* 統計、收藏、最近抽到 */
   }
 }
+
