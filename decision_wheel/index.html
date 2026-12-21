@@ -22,7 +22,7 @@
 
     <!-- 飯糰小精靈（SVG 繪製）與對話框；臉上的表情由 JS 寫入 #fc -->
     <div class="mas">
-      <svg id="face" viewBox="0 0 80 80">
+      <svg id="face" viewBox="0 0 80 80" style="overflow: visible">
         <path
           d="M40 6 C60 6 74 46 74 58 C74 70 60 76 40 76 C20 76 6 70 6 58 C6 46 20 6 40 6Z"
           fill="#f2ebdf"
@@ -33,6 +33,7 @@
         <circle cx="21" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
         <circle cx="59" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
         <g id="fc" stroke="#4a423b" stroke-width="3" stroke-linecap="round" fill="none"></g>
+        <g id="wear"></g>
       </svg>
       <div class="bub" id="say"></div>
     </div>
@@ -83,6 +84,7 @@
     <!-- ===== 區塊 2 統計、收藏與最近抽到的紀錄 ===== -->
     <section class="card">
       <p class="label">🏆 命運統計</p>
+      <p id="grow" class="mute" style="font-size: 0.92rem"></p>
       <div id="stat" class="mute" style="font-size: 0.92rem"></div>
       <p class="label">⭐ 我的收藏</p>
       <ul id="fav"></ul>
@@ -100,6 +102,8 @@
         <div style="margin-top: 8px">今日幸運指數 <span class="star" id="mS"></span></div>
         <div class="quest" id="mQ"></div>
         <div class="ms">
+          <div class="ms" id="duel"></div> 
+          <button class="btn" id="md">⚔️ 二選一決鬥</button>
           <a class="btn" id="mp" target="_blank" rel="noopener">🗺️ 找附近店家</a>
           <div class="row">
             <button class="btn alt" id="mx" style="flex: 1">🚫 不要這個</button
@@ -121,4 +125,3 @@
 
   </body>
 </html>
-
