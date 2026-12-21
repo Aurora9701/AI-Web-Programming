@@ -32,7 +32,7 @@ const FOODS = [
   ["蛋餅", "🌯", "早餐", 50], 
   ["飯糰", "🍙", "早餐", 55],
   ["蘿蔔糕", "🍘", "早餐", 55],
-  ["蔥抓餅", "🌯", "早餐", 55],
+  ["蔥抓餅", "🥞", "早餐", 55],
   ["燒餅油條", "🥖", "早餐", 60],
   ["漢堡", "🍔", "早餐", 65],
   // --- 正餐 ---
@@ -819,46 +819,40 @@ ui.soundButton.onclick = () => {
   saveData();
 };
 
-// 背景音樂：網頁開啟自動播放（若被瀏覽器阻擋，則在使用者第一次點擊網頁時自動開始）
+// 背景音樂：使用者第一次點擊或按鍵時自動播放；🎵 按鈕負責「關掉 / 重開」
 ui.bgm.volume = 0.4;
-ui.bgm.loop = true; // 循環播放
-let userStoppedBgm = false; // 記錄使用者是否手動按了「關掉音樂」
+ui.bgm.loop = true;
+let isBgmOff = false;
 
-function autoStartBgm() {
-  if (userStoppedBgm || !ui.bgm.paused) return;
-  ui.bgm.play().then(() => {
-    ui.musicButton.textContent = "🎵"; // 播放中顯示音符（代表可點擊關閉）
-    ui.musicButton.title = "關掉音樂";
-    ui.musicButton.classList.add("playing");
-  }).catch(() => {
-    // 若瀏覽器擋住自動播放，等使用者在畫面隨便點一下就立刻自動播放
-    document.addEventListener("pointerdown", autoStartBgm, { once: true });
-  });
+function updateMusicUI(isPlaying) {
+  ui.musicButton.textContent = "🎵";
+  ui.musicButton.title = isPlaying ? "關掉音樂" : "開啟音樂";
+  ui.musicButton.classList.toggle("playing", isPlaying);
 }
 
-// 網頁一載入就嘗試直接播放
-autoStartBgm();
+// 第一次互動時自動播放（只執行一次）
+function startBgmOnce() {
+  if (isBgmOff || !ui.bgm.paused) return;
+  ui.bgm.play().then(() => updateMusicUI(true)).catch(() => {});
+}
+["click", "touchstart", "keydown"].forEach((evt) =>
+  document.addEventListener(evt, startBgmOnce, { once: true })
+);
 
-// 關掉音樂 / 重新開啟音樂按鈕
+// 🎵 按鈕：關掉或重開音樂
 ui.musicButton.onclick = (e) => {
-  e.stopPropagation(); // 避免觸發上面的全頁點擊監聽
+  e.stopPropagation();
   if (!ui.bgm.paused) {
-    // 目前正在播放 -> 關掉音樂
-    userStoppedBgm = true;
+    isBgmOff = true;
     ui.bgm.pause();
-    ui.musicButton.textContent = "🚫"; // 或改成 "🔇" / "🎵" 依你喜好
-    ui.musicButton.title = "開啟音樂";
-    ui.musicButton.classList.remove("playing");
+    updateMusicUI(false);
   } else {
-    // 目前已關閉 -> 重新開啟音樂
-    userStoppedBgm = false;
-    ui.bgm.play().then(() => {
-      ui.musicButton.textContent = "🎵";
-      ui.musicButton.title = "關掉音樂";
-      ui.musicButton.classList.add("playing");
-    }).catch(() => {
-      ui.speech.textContent = "找不到音樂檔 City Sync BGM.mp3，請確認檔案放在同一個資料夾";
-    });
+    isBgmOff = false;
+    ui.bgm.play()
+      .then(() => updateMusicUI(true))
+      .catch(() => {
+        ui.speech.textContent = "找不到音樂檔 City Sync BGM.mp3，請確認檔案放在同一個資料夾";
+      });
   }
 };
 
