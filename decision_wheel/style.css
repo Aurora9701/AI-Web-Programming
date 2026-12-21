@@ -2,25 +2,25 @@
  * 1. 全域配色：粉紫水彩畫風（暖紙白 × 煙燻紫藤 × 薔薇薰衣草暈染）
  * ========================================================== */
 :root {
-  --color-plum: #6c567b;
-  --color-paper-white: #faf7f8;
-  --color-rose-pink: #d493a3;
-  --color-lavender: #9f88bd;
-  --color-mauve: #c28cae;
-  --color-champagne: #dec3b8;
+  --color-plum: #4f3b5e;        /* 加深為濃郁梅子紫，內文對比度提升至 7.8:1，小字也清晰 */
+  --color-paper-white: #f7f1f4; /* 紙底微調深一點點，襯托出亮白水彩卡片 */
+  --color-rose-pink: #cc8295;   /* 薔薇粉微調濃，白字更清楚 */
+  --color-lavender: #8e74b0;    /* 薰衣草紫微調濃 */
+  --color-mauve: #b87da3;
+  --color-champagne: #d6b6aa;
 
-  --bg1: #faf7f8;
-  --card: rgba(255, 253, 254, 0.74);
-  --ink: #6c567b;
-  --mute: rgba(108, 86, 123, 0.68);
-  --accent: #6c567b;
-  --line: rgba(108, 86, 123, 0.15);
-  --chip: rgba(255, 253, 254, 0.68);
+  --bg1: #f7f1f4;
+  --card: rgba(255, 253, 255, 0.85); /* 卡片提高到 85% 不透明度，減少背景干擾 */
+  --ink: #4f3b5e;
+  --mute: #755e85;              /* 改用實色柔紫灰取代半透明，對比度達 4.6:1，標籤不再霧霧的 */
+  --accent: #4f3b5e;
+  --line: rgba(108, 86, 123, 0.24); /* 邊框從 0.15 提升到 0.24，卡片與按鈕邊界更明確 */
+  --chip: rgba(255, 253, 255, 0.82);
 
-  --shadow-card: 0 10px 30px rgba(108, 86, 123, 0.10);
-  --shadow-card-hover: 0 12px 40px rgba(108, 86, 123, 0.18);
-  --shadow-btn: 0 10px 30px rgba(159, 136, 189, 0.25);
-  --shadow-btn-hover: 0 14px 40px rgba(159, 136, 189, 0.36);
+  --shadow-card: 0 10px 28px rgba(79, 59, 94, 0.12);
+  --shadow-card-hover: 0 14px 38px rgba(79, 59, 94, 0.20);
+  --shadow-btn: 0 8px 24px rgba(142, 116, 176, 0.28);
+  --shadow-btn-hover: 0 12px 32px rgba(142, 116, 176, 0.38);
 
   --font-serif: 'Cormorant Garamond', Georgia, 'Songti SC', 'Noto Serif TC', serif;
   --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
@@ -31,36 +31,36 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 深色模式：夜幕紫羅蘭水彩（無純黑與霓虹） */
+/* 深色模式：通透紫羅蘭星空水彩（提亮底色與光暈，不黑壓壓） */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg1: #1c1824;
-    --card: rgba(38, 32, 48, 0.78);
-    --ink: #ebe2f2;
-    --mute: rgba(235, 226, 242, 0.65);
-    --accent: #b392cc;
-    --line: rgba(212, 147, 163, 0.20);
-    --chip: rgba(46, 39, 59, 0.75);
-    --shadow-card: 0 10px 30px rgba(10, 7, 15, 0.38);
-    --shadow-card-hover: 0 12px 40px rgba(10, 7, 15, 0.52);
-    --shadow-btn: 0 10px 30px rgba(10, 7, 15, 0.38);
-    --shadow-btn-hover: 0 14px 40px rgba(10, 7, 15, 0.52);
+    --bg1: #231e33;   /* 提亮為柔暮紫灰，不再是深炭黑 */
+    --card: rgba(48, 41, 69, 0.82); /* 卡片提亮並帶點紫羅蘭透光感 */
+    --ink: #f4eef8;
+    --mute: #c4b5d1;
+    --accent: #b88fd4;
+    --line: rgba(212, 147, 163, 0.38); /* 邊框提亮，卡片與按鈕邊界更明確 */
+    --chip: rgba(58, 50, 84, 0.85);
+    --shadow-card: 0 10px 30px rgba(14, 10, 24, 0.35);
+    --shadow-card-hover: 0 12px 40px rgba(14, 10, 24, 0.48);
+    --shadow-btn: 0 10px 28px rgba(159, 136, 189, 0.28);
+    --shadow-btn-hover: 0 14px 36px rgba(159, 136, 189, 0.40);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg1: #1c1824;
-  --card: rgba(38, 32, 48, 0.78);
-  --ink: #ebe2f2;
-  --mute: rgba(235, 226, 242, 0.65);
-  --accent: #b392cc;
-  --line: rgba(212, 147, 163, 0.20);
-  --chip: rgba(46, 39, 59, 0.75);
-  --shadow-card: 0 10px 30px rgba(10, 7, 15, 0.38);
-  --shadow-card-hover: 0 12px 40px rgba(10, 7, 15, 0.52);
-  --shadow-btn: 0 10px 30px rgba(10, 7, 15, 0.38);
-  --shadow-btn-hover: 0 14px 40px rgba(10, 7, 15, 0.52);
+  --bg1: #231e33;
+  --card: rgba(48, 41, 69, 0.82);
+  --ink: #f4eef8;
+  --mute: #c4b5d1;
+  --accent: #b88fd4;
+  --line: rgba(212, 147, 163, 0.38);
+  --chip: rgba(58, 50, 84, 0.85);
+  --shadow-card: 0 10px 30px rgba(14, 10, 24, 0.35);
+  --shadow-card-hover: 0 12px 40px rgba(14, 10, 24, 0.48);
+  --shadow-btn: 0 10px 28px rgba(159, 136, 189, 0.28);
+  --shadow-btn-hover: 0 14px 36px rgba(159, 136, 189, 0.40);
   color-scheme: dark;
 }
 
@@ -88,6 +88,23 @@ body {
   font-weight: 400;
   font-size: 15px;
   line-height: 1.7;
+}
+
+/* 深色模式下加強背景水彩光暈的顯色度 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body {
+    background-image:
+      radial-gradient(circle 360px at 14% 15%, rgba(212, 147, 163, 0.20), transparent 70%),
+      radial-gradient(circle 400px at 86% 24%, rgba(159, 136, 189, 0.24), transparent 70%),
+      radial-gradient(circle 340px at 50% 85%, rgba(133, 160, 205, 0.16), transparent 70%);
+  }
+}
+
+:root[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle 360px at 14% 15%, rgba(212, 147, 163, 0.20), transparent 70%),
+    radial-gradient(circle 400px at 86% 24%, rgba(159, 136, 189, 0.24), transparent 70%),
+    radial-gradient(circle 340px at 50% 85%, rgba(133, 160, 205, 0.16), transparent 70%);
 }
 
 main {
@@ -278,7 +295,7 @@ h1 {
 
 /* 篩選膠囊按鈕 */
 .chip {
-  border: 1px solid rgba(108, 86, 123, 0.18);
+  border: 1px solid var(--line); /* 改用變數，深色模式才會自動變亮 */
   background: var(--chip);
   color: var(--ink);
   padding: 7px 16px;
