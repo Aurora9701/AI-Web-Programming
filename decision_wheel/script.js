@@ -122,11 +122,19 @@ const PACKS = [
   ["🎉 犒賞自己", ["正餐", CUSTOM_CATEGORY], 3, false],
 ];
 
-// 轉盤扇形與彩帶共用的 8 種顏色，依序循環使用
+// 轉盤扇形與彩帶共用的「全色系水彩調色盤」（跳色排列，每格分明且柔和不刺眼）
 const COLORS = [
-  "#e8836b", "#eda840", "#7fb592", "#5aaeb0",
-  "#6f9fd8", "#9a8bd4", "#e5849f", "#e59a5a",
+  "#d4828f", // 1. 乾燥玫瑰紅
+  "#7da8c3", // 2. 晴空水彩藍
+  "#dfb46b", // 3. 暖陽藤黃
+  "#9e84b8", // 4. 霧光紫藤
+  "#7eb59b", // 5. 鼠尾草水綠
+  "#df9578", // 6. 柔珊瑚蜜桃
+  "#78b3b8", // 7. 湖水青藍
+  "#c98cb3", // 8. 薔薇粉紫
 ];
+
+
 
 // 加碼任務：抽中食物後隨機顯示一則
 const QUESTS = [
@@ -440,7 +448,6 @@ function rebuildWheel() {
 const ctx = ui.canvas.getContext("2d"); // 取得繪圖工具
 
 function drawWheel() {
-  // 畫布實際像素 = 顯示尺寸 × 螢幕像素比，高解析度螢幕才不會模糊
   const size = ui.canvas.clientWidth || 340;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   if (ui.canvas.width !== Math.round(size * dpr)) {
@@ -448,24 +455,29 @@ function drawWheel() {
     ui.canvas.height = Math.round(size * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, size, size); // 每次重畫先清空
+  ctx.clearRect(0, 0, size, size);
 
-  const center = size / 2;                       // 圓心座標
-  const radius = size / 2 - 20;                  // 扇形區域半徑（外圍留給外框）
-  const count = wheelItems.length || 1;          // 扇形數量
-  const slice = (2 * Math.PI) / count;           // 每一格的角度
+  const center = size / 2;
+  const radius = size / 2 - 20;
+  const count = wheelItems.length || 1;
+  const slice = (2 * Math.PI) / count;
 
-  // (1) 外框：用漸層上色的大圓
+  // (1) 外框：適中明度的粉紫水彩漸層（粉霧櫻花 → 清透紫羅蘭 → 淡藕粉）
   const rimGradient = ctx.createLinearGradient(0, 0, size, size);
-  rimGradient.addColorStop(0, "#fde8d6");
-  rimGradient.addColorStop(0.5, "#eeab8c");
-  rimGradient.addColorStop(1, "#fde8d6");
+  rimGradient.addColorStop(0, "#f2d5e2");   // 粉霧櫻花（柔和不死白）
+  rimGradient.addColorStop(0.5, "#cfb4e3"); // 清透紫羅蘭（明顯但不厚重）
+  rimGradient.addColorStop(1, "#ebd0dc");   // 淡藕粉
   ctx.beginPath();
   ctx.arc(center, center, size / 2 - 2, 0, 7);
   ctx.fillStyle = rimGradient;
   ctx.fill();
 
-  // (2) 外框上的 24 顆燈泡，依 bulbPhase 交錯亮暗，營造閃爍感
+  // 加上一圈極淡的煙燻紫水彩外邊線，維持輪廓清晰
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(108, 86, 123, 0.24)";
+  ctx.stroke();
+
+  // (2) 外框上的 24 顆水彩圓點燈泡（亮紙白與柔煙燻紫交錯）
   for (let i = 0; i < 24; i++) {
     const angle = (i * Math.PI) / 12;
     ctx.beginPath();
@@ -474,59 +486,54 @@ function drawWheel() {
       center + Math.sin(angle) * (size / 2 - 11),
       3.4, 0, 7
     );
-    ctx.fillStyle = (i + bulbPhase) % 2 ? "#fff6e8" : "#e07a5f";
+    ctx.fillStyle = (i + bulbPhase) % 2 ? "#fffafc" : "#866d96";
     ctx.fill();
   }
 
   // (3) 逐格畫扇形與文字
   for (let i = 0; i < count; i++) {
-    // 顏色依序循環；若最後一格剛好會和第一格同色，就改用另一色避免相鄰重複
     let color = COLORS[i % 8];
-    if (i === count - 1 && count % 8 === 1) color = "#f2c066";
+    if (i === count - 1 && count % 8 === 1) color = "#d6b4b8"; // 9 格防撞色
 
-    // 畫扇形（起點角度 = 旋轉角度 + 第幾格 × 每格角度）
     ctx.beginPath();
     ctx.moveTo(center, center);
     ctx.arc(center, center, radius, rotation + i * slice, rotation + (i + 1) * slice);
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
-    ctx.strokeStyle = "rgba(250,246,238,.8)"; // 白色分隔線
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(250, 247, 248, 0.78)";
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    if (!wheelItems[i]) continue; // 沒有食物的空格就不寫字
+    if (!wheelItems[i]) continue;
 
-    // 在扇形中間寫上食物名稱與表情符號
     const food = getFood(wheelItems[i]);
     let label = food[0];
-    if (label.length > 6) label = label.slice(0, 5) + "…"; // 太長就截斷
+    if (label.length > 6) label = label.slice(0, 5) + "…";
 
-    // 文字可以使用的範圍：從「中央 GO 按鈕外緣」到「表情符號左邊」
-    const hubEdge = size * 0.115 + 12;          // GO 按鈕半徑 + 一點空隙
-    const emojiSize = size * 0.065;             // 表情符號大小
-    const emojiX = radius - size * 0.025;       // 表情符號靠右端的位置
-    const textRight = emojiX - emojiSize - 6;   // 文字右端（和表情符號之間留 6px 空隙）
-    const maxTextWidth = Math.max(textRight - hubEdge, 20); // 文字最多能用的寬度（至少 20，避免變成負數）
+    const hubEdge = size * 0.115 + 12;
+    const emojiSize = size * 0.065;
+    const emojiX = radius - size * 0.025;
+    const textRight = emojiX - emojiSize - 6;
+    const maxTextWidth = Math.max(textRight - hubEdge, 20);
 
     ctx.save();
     ctx.translate(center, center);
-    ctx.rotate(rotation + (i + 0.5) * slice); // 轉到這一格的中線方向
+    ctx.rotate(rotation + (i + 0.5) * slice);
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
 
-    // 先用標準字級量寬度，太寬就等比例縮小，保證不蓋到按鈕
     let fontSize = size * 0.05;
-    ctx.font = "700 " + fontSize + "px sans-serif";
+    ctx.font = "600 " + fontSize + "px 'Cormorant Garamond', Georgia, 'Songti SC', serif";
     const textWidth = ctx.measureText(label).width;
     if (textWidth > maxTextWidth) {
       fontSize = fontSize * (maxTextWidth / textWidth);
-      ctx.font = "700 " + fontSize + "px sans-serif";
+      ctx.font = "600 " + fontSize + "px 'Cormorant Garamond', Georgia, 'Songti SC', serif";
     }
 
-    ctx.fillStyle = "#fffaf2";
-    ctx.shadowColor = "rgba(60,45,30,.45)";   // 文字陰影，提高可讀性
-    ctx.shadowBlur = 3;
+    ctx.fillStyle = "#faf7f8";
+    ctx.shadowColor = "rgba(108, 86, 123, 0.45)"; // 煙燻紫藤柔陰影
+    ctx.shadowBlur = 4;
     ctx.fillText(label, textRight, 0);
     ctx.shadowBlur = 0;
     ctx.font = emojiSize + "px sans-serif";
@@ -534,11 +541,11 @@ function drawWheel() {
     ctx.restore();
   }
 
-  // (4) 扇形外圍的細線
+  // (4) 扇形外圍的極細粉紫水彩線
   ctx.beginPath();
   ctx.arc(center, center, radius, 0, 7);
-  ctx.strokeStyle = "#d98e6f";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(108, 86, 123, 0.35)";
+  ctx.lineWidth = 2;
   ctx.stroke();
 }
 
@@ -859,3 +866,90 @@ ui.soundButton.textContent = isMuted ? "🔇" : "🔊";   // 2. 還原音效圖�
 renderFilters();                                       // 3. 畫出篩選按鈕
 rebuildWheel();                                        // 4. 建立轉盤與清單
 setMood("idle", pick(SPEECH.idle));                    // 5. 小精靈打招呼
+
+/* ===== 自動對戰：小精靈當裁判 ===== */
+const duelBox = $("duel");
+let battleTimer;
+
+$("md").onclick = () => {
+  const others = wheelItems.filter((name) => name !== currentFood);
+  if (!others.length) return;
+  const fighters = [currentFood, pick(others)].map((name) => ({ name, hp: 100 }));
+  $("md").disabled = true;
+  // 擂台：兩個大圖示左右對峙
+  duelBox.innerHTML =
+    '<div style="display:flex;justify-content:space-between">' +
+    fighters.map((f) => '<div class="fighter" style="width:44%;position:relative">' +
+      '<div class="big">' + getFood(f.name)[1] + "</div>" + escapeHtml(f.name) +
+      '<progress max="100" value="100" style="width:100%"></progress>' +
+      '<b style="position:absolute;top:0;left:0;right:0;font-size:1.6rem;color:#e5383b;opacity:0"></b></div>').join("") +
+    "</div><p>預備……開打！</p>";
+  const rows = duelBox.querySelectorAll(".fighter");
+  const log = duelBox.querySelector("p");
+  duelBox.scrollIntoView({ block: "nearest" });
+  setMood("spin", "我來當裁判！", "wob");
+
+  // 每 0.9 秒打一回合
+  battleTimer = setInterval(() => {
+    const a = Math.random() < 0.5 ? 0 : 1; // 攻擊方
+    const b = 1 - a;
+    const critical = Math.random() < 0.2; // 兩成機率爆擊
+    const damage = (critical ? 40 : 15) + Math.floor(Math.random() * 11);
+    const dir = a === 0 ? 1 : -1;
+
+    // 攻擊方衝過去再彈回來
+    rows[a].querySelector(".big").animate(
+      [{ transform: "none" }, { transform: `translateX(${dir * 90}px) rotate(${dir * 25}deg) scale(1.3)` }, { transform: "none" }],
+      { duration: 350, easing: "ease-in" }
+    );
+
+    // 撞到的瞬間：扣血、晃動、跳出傷害數字
+    setTimeout(() => {
+      if (!rows[b].isConnected) return; // 已經關掉就不做
+      fighters[b].hp = Math.max(0, fighters[b].hp - damage);
+      rows[b].querySelector("progress").value = fighters[b].hp;
+      rows[b].animate(
+        [0, 12, -12, 8, -8, 0].map((x) => ({ transform: `translateX(${critical ? x * 2 : x}px)` })),
+        { duration: 300 }
+      );
+      const number = rows[b].querySelector("b");
+      number.textContent = (critical ? "💥爆擊 -" : "-") + damage;
+      number.animate(
+        [{ opacity: 1, transform: "translateY(20px)" }, { opacity: 0, transform: "translateY(-25px)" }],
+        { duration: 700 }
+      );
+      log.textContent = fighters[a].name + (critical ? " 使出全力一撞！" : " 撞了 " + fighters[b].name + "！");
+      playTone(critical ? 120 : 220, critical ? 0.3 : 0.12, 0.2);
+      try { navigator.vibrate && navigator.vibrate(critical ? 150 : 40); } catch (e) {}
+      if (fighters[b].hp === 0) {
+        clearInterval(battleTimer);
+        rows[b].querySelector(".big").textContent = "😵";
+        setTimeout(() => rows[b].isConnected && endBattle(fighters[a].name), 500);
+      }
+    }, 170);
+  }, 900);
+};
+
+function endBattle(name) {
+  clearInterval(battleTimer);
+  $("md").disabled = false;
+  const food = getFood(name);
+  currentFood = name; // 之後的收藏、不要這個，都以贏家為準
+  ui.resultEmoji.textContent = food[1];
+  ui.resultName.textContent = name;
+  ui.resultInfo.textContent =
+    food[2] === CUSTOM_CATEGORY ? "我的口袋名單" : food[2] + (food[3] ? "・約 NT$" + food[3] : "");
+  ui.mapLink.href = "https://www.google.com/maps/search/" + encodeURIComponent(name);
+  duelBox.querySelector("p").textContent = "🏆 " + name + " 獲勝！";
+  setMood("happy", "勝負已定！", "hop");
+  launchConfetti();
+}
+
+// 關閉彈窗時，停止對戰並清掉畫面
+ui.overlay.addEventListener("click", (event) => {
+  if (event.target === ui.overlay || ["mc", "mx"].includes(event.target.id)) {
+    clearInterval(battleTimer);
+    $("md").disabled = false;
+    duelBox.innerHTML = "";
+  }
+});
