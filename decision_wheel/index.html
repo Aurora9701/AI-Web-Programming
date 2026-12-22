@@ -26,6 +26,7 @@
         <li><a href="#pocket">我的口袋名單</a></li>
         <li><a href="#log">收藏紀錄</a></li>
         <li><a href="#how">怎麼玩</a></li>
+        <li><a href="#shop">迷你遊戲</a></li>
       </ul>
     </nav>
 
@@ -166,6 +167,64 @@
           <p>喜歡的按 ⭐ 收藏，再用「找附近店家」開地圖。抽過的紀錄都在「收藏紀錄」。</p>
         </div>
       </div>
+    </section>
+
+    <section id="shop" class="sec">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">MINI GAME</p>
+        <h2>飯糰小精靈的飯糰小店</h2>
+      </div>
+      <p>照著客人點的單子放飯、加料、包海苔<br>在打烊前賺夠房租吧！</p>
+    </div>
+
+    <div class="card shop-wrap">
+      <!-- 狀態列 -->
+      <div id="shop-hud">
+        <span id="shop-day">第 1 天</span>
+      <div class="clock"><div id="shop-clockBar"></div></div>
+        <span id="shop-money">0 / 210 元</span>
+        <span id="shop-hearts">♥♥♥</span>
+      </div>
+
+    <!-- 櫃台與客人 -->
+    <div id="shop-counter"></div>
+
+    <!-- 店長小精靈對話 -->
+    <div class="shop-mas">
+      <svg id="shop-face" viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M40 10 C55 10 70 46 70 60 C70 70 58 72 40 72 C22 72 10 70 10 60 C10 46 25 10 40 10 Z" fill="#fffaf5" stroke="#d8cbb8" stroke-width="2.5"/>
+        <rect x="28" y="54" width="24" height="18" rx="3" fill="#2f4858"/>
+        <g id="shop-fc" stroke="#4a423b" stroke-width="2.5" stroke-linecap="round" fill="none"></g>
+      </svg>
+      <p id="shop-say">歡迎來到飯糰店！</p>
+    </div>
+
+    <!-- 工作台與煎鍋 -->
+    <div id="shop-kitchen">
+      <div id="shop-board">
+        <div id="shop-riceView"></div>
+        <p id="shop-riceText">先點一種飯</p>
+        <button type="button" id="shop-trash" class="small">丟掉重做</button>
+      </div>
+      <button type="button" id="shop-pan" hidden>
+        <div id="shop-panRing"></div>
+        <span id="shop-panText">煎鍋</span>
+      </button>
+    </div>
+
+    <!-- 食材區 -->
+    <div id="shop-bins"></div>
+
+    <!-- 專屬開店/打烊覆蓋層（只蓋住遊戲卡片，不會蓋住整個網頁） -->
+    <div id="shop-ov" class="on">
+      <div class="shop-modal">
+        <h3 id="shop-ovTitle">飯糰小精靈的飯糰小店</h3>
+        <div id="shop-ovBody"></div>
+        <button type="button" id="shop-ovBtn" class="btn">開店</button>
+      </div>
+     </div>
+    </div>
     </section>
 
   </main>
