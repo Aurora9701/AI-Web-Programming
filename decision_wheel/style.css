@@ -857,3 +857,241 @@ html { scroll-snap-type: y proximity; } /* proximity：內容比螢幕高時，�
 .sec { max-width: 1320px; }
 #wheel .sec-head h1 { font-size: clamp(2rem, 4.6vw, 3rem); }
 .sec-head { grid-template-columns: 1fr minmax(0, 400px); }
+
+/* ==========================================================
+ * 10. 趣味小遊戲: 飯糰小精靈的飯糰店（樣式完全隔離在 #shop 內）
+ * ========================================================== */
+.shop-wrap {
+  position: relative;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px;
+  --wood: #c8925c;
+  --wood2: #a8743f;
+  --ok: #7fb592;
+  --warn: #eda840;
+  --bad: #e05a4f;
+}
+
+#shop-hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+#shop .clock {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+#shop-clockBar {
+  height: 100%;
+  width: 100%;
+  background: var(--color-rose-pink);
+}
+
+#shop-hearts {
+  color: var(--bad);
+  letter-spacing: 2px;
+}
+
+#shop-counter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 10px 0;
+  border-bottom: 14px solid var(--wood);
+  box-shadow: 0 4px 0 var(--wood2);
+  min-height: 210px;
+  border-radius: 16px 16px 0 0;
+  background: rgba(251, 230, 210, 0.55);
+}
+
+#shop .seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border: 0;
+  background: none;
+  padding: 0;
+  grid-row: 1;
+  cursor: pointer;
+  animation: walkin 0.35s ease-out;
+}
+
+#shop .seat.leave { animation: walkout 0.4s ease-in forwards; pointer-events: none; }
+#shop .seat.shake { animation: shake 0.3s; }
+@keyframes walkin { from { transform: translateY(30px); opacity: 0; } }
+@keyframes walkout { to { transform: translateY(30px); opacity: 0; } }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+#shop .order {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 6px 6px;
+  font-size: 0.78rem;
+  text-align: center;
+  color: var(--ink);
+}
+
+#shop .order b { display: block; font-size: 0.9rem; }
+#shop .order svg { width: 44px; height: 34px; display: block; margin: 0 auto; }
+#shop .order .need { color: var(--mute); }
+
+#shop .patience {
+  width: 80%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  margin: 4px 0 2px;
+  overflow: hidden;
+}
+
+#shop .patience div { height: 100%; background: var(--ok); }
+#shop .guest { width: 76px; height: 80px; display: block; }
+
+#shop .pop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  font-weight: 800;
+  color: var(--color-rose-pink);
+  font-size: 1.2rem;
+  animation: up 0.9s forwards;
+  pointer-events: none;
+}
+@keyframes up { to { transform: translateY(-40px); opacity: 0; } }
+
+.shop-mas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+
+#shop-face { width: 48px; height: 48px; flex: none; }
+#shop-face.hop { animation: hop 0.4s; }
+
+#shop-say {
+  margin: 0;
+  flex: 1;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+}
+
+#shop-kitchen { display: flex; gap: 10px; }
+
+#shop-board {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 12px;
+  min-height: 96px;
+}
+
+#shop-riceView svg { width: 96px; height: 76px; display: block; }
+#shop-riceText { flex: 1; margin: 0; font-size: 0.9rem; }
+
+#shop .small {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+#shop-pan {
+  position: relative;
+  width: 96px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--chip);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+#shop-pan[hidden] { display: none !important; }
+#shop-panRing { width: 52px; height: 52px; border-radius: 50%; background: #3d3532; border: 5px solid #5a504b; }
+#shop-pan.cooking #shop-panRing { background: conic-gradient(#ffd84d var(--p), #3d3532 0); }
+#shop-pan.done #shop-panRing { background: radial-gradient(#ffb21a 30%, #fff 32%); }
+#shop-pan.burnt #shop-panRing { background: radial-gradient(#2b2b2b 30%, #6a4a3a 32%); }
+#shop-pan.done { border-color: var(--ok); border-width: 3px; }
+#shop-pan.burnt { border-color: var(--bad); border-width: 3px; }
+
+#shop-bins { margin-top: 10px; }
+#shop-bins p { margin: 10px 0 6px; font-size: 0.85rem; color: var(--mute); }
+#shop-bins .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+
+#shop .bin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+#shop .bin:active { transform: scale(0.95); }
+#shop .bin i { width: 16px; height: 16px; border-radius: 4px; flex: none; border: 1px solid rgba(0, 0, 0, 0.15); }
+#shop .bin kbd { position: absolute; top: 3px; right: 5px; font-size: 0.65rem; color: var(--mute); font-family: inherit; }
+@media (hover: none) { #shop .bin kbd { display: none; } }
+
+/* 遊戲卡片內的覆蓋彈窗 */
+#shop-ov {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  place-items: center;
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(52, 38, 64, 0.55);
+  backdrop-filter: blur(6px);
+}
+#shop-ov.on { display: grid; }
+.shop-modal {
+  width: min(100%, 400px);
+  background: var(--bg1);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.shop-modal h3 { margin: 0 0 12px; font-family: var(--font-serif); font-size: 1.5rem; }
+#shop-ovBody { text-align: left; font-size: 0.92rem; margin-bottom: 16px; }
+#shop-ovBody ul { padding-left: 1.2em; margin: 6px 0; list-style: disc; }
+#shop-ovBody li { display: list-item; border: 0; padding: 2px 0; }
