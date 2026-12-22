@@ -23,7 +23,7 @@
   --shadow-btn-hover: 0 12px 32px rgba(142, 116, 176, 0.38);
 
   --font-serif: 'Cormorant Garamond', Georgia, 'Songti SC', 'Noto Serif TC', serif;
-  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system,
 
   color-scheme: light;
   box-sizing: border-box;
@@ -641,96 +641,135 @@ li:last-child {
 }
 
 /* ==========================================================
- * 6. 響應式版面：手機、觸控裝置、電腦
+ * 6. 大排版：頂端導覽列＋分段式頁面（手機、觸控裝置、電腦）
  * ========================================================== */
-@media (max-width: 600px) {
-  main {
-    padding: 16px 14px 40px;
-  }
-  h1 {
-    font-size: clamp(1.25rem, 5.8vw, 1.65rem);
-    text-align: left;
-    padding: 0 128px 0 0;
-    text-wrap: balance;
-  }
-  #theme, #music, #sound {
-    width: 36px;
-    height: 36px;
-  }
-  #music { right: 42px; }
-  #theme { right: 84px; }
-  #face {
-    width: 58px;
-    height: 58px;
-  }
-  .card {
-    padding: 20px;
-    margin-bottom: 18px;
-  }
-  input {
-    font-size: 16px;
-  }
-  #ov {
-    padding: 12px;
-  }
-  .modal {
-    max-height: calc(100dvh - 24px);
-    overflow-y: auto;
-  }
-}
+html { scroll-behavior: smooth; scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px)); }
+main { max-width: none; padding: 0 0 56px; }
 
+/* 頂端導覽列：品牌、連結、三個圓形開關、開始轉 */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 28px;
+  margin: 0; padding: 12px max(20px, calc((100% - 1080px) / 2));
+  text-align: left;
+  background: var(--card);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.2; }
+.brand-ico { font-size: 1.7rem; }
+.brand small { display: block; font-size: 0.68rem; letter-spacing: 0.28em; color: var(--mute); font-weight: 500; }
+.nav nav { display: flex; gap: 28px; }
+.nav nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+.nav nav a:hover { color: var(--color-lavender); }
+.header-buttons { display: flex; gap: 8px; }
+.nav #theme, .nav #music, .nav #sound,
+.nav #theme:hover, .nav #music:hover, .nav #sound:hover { position: static; transform: none; width: 38px; height: 38px; }
+.nav > .btn { display: inline-flex; align-items: center; border-radius: 999px; padding: 8px 20px; text-decoration: none; }
+
+/* 每一段：小標、大標、右側說明 */
+.sec { max-width: 1080px; margin: 0 auto; padding: 72px 24px 8px; }
+.eyebrow { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; color: var(--color-lavender); }
+.eyebrow::before { content: ""; width: 36px; border-top: 1px solid currentColor; }
+.sec-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px 40px; align-items: end; margin-bottom: 32px; }
+.sec-head h1, .sec-head h2 { margin: 0; padding: 0; font-family: var(--font-serif); font-style: normal; font-weight: 500; font-size: clamp(2rem, 4.6vw, 3rem); line-height: 1.25; color: var(--ink); }
+.sec-head > p { margin: 0; color: var(--mute); font-size: 0.92rem; }
+
+/* 轉盤段：小精靈、大轉盤置中，篩選在下方 */
+#wheel .mas { max-width: 640px; margin: 0 auto 20px; }
+.wheel-card { padding: 36px 24px; }
+#wheel .wheelwrap { width: min(100%, 640px, max(380px, 100dvh - 190px)); }
+.ptr { width: 42px; height: 54px; }
+.hub { font-size: clamp(1.15rem, 2.4vw, 1.85rem); }
+
+/* 怎麼玩 */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.step { margin: 0; }
+.step b { display: block; font-family: var(--font-serif); font-size: 2.4rem; font-weight: 500; line-height: 1; color: var(--color-lavender); }
+.step h3 { margin: 10px 0 4px; font-size: 1.05rem; }
+.step p { margin: 0; color: var(--mute); font-size: 0.9rem; }
+
+@media (max-width: 820px) {
+  .nav nav { display: none; }
+  .nav { gap: 12px; }
+  .sec-head { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .nav > .btn, .brand small { display: none; }
+  .sec { padding: 44px 14px 0; }
+  .sec-head { margin-bottom: 22px; }
+  #face { width: 58px; height: 58px; }
+  .card { padding: 20px; margin-bottom: 18px; }
+  .wheel-card { padding: 20px 12px; }
+  input { font-size: 16px; }
+  #ov { padding: 12px; }
+  .modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
 @media (hover: none) {
   .chip { min-height: 40px; }
   .btn { min-height: 44px; }
   .tag button { min-width: 28px; min-height: 28px; }
 }
 
-main > :nth-child(4) .wheelwrap {
-  width: min(100%, 640px);
+/* ==========================================================
+ * 7. 一頁一頁：每一段佔滿一個螢幕，捲動時自動吸附
+ * ========================================================== */
+html { scroll-snap-type: y proximity; } /* proximity：內容比螢幕高時，仍可自由捲動 */
+.sec {
+  min-height: calc(100dvh - 70px); /* 70px 是導覽列高度 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  scroll-snap-align: start;
 }
-.ptr {
-  width: 42px;
-  height: 54px;
+@media (max-width: 600px) {
+  .sec { padding-top: 28px; padding-bottom: 28px; }
 }
-.hub {
-  font-size: clamp(1.15rem, 2.4vw, 1.85rem);
+
+/* ==========================================================
+ * 8. 轉盤頁：標題、小精靈與轉盤大小
+ * ========================================================== */
+.stage { display: grid; gap: 24px; }
+.stage .card { margin-bottom: 0; }
+#wheel .mas { max-width: none; margin: 0 0 16px; }
+#wheel .sec-head { margin-bottom: 16px; }
+#wheel .sec-head h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+.wheel-card { padding: 24px; }
+#wheel .wheelwrap { width: min(100%, 520px, max(340px, 100dvh - 400px)); } /* 依螢幕高度自動縮放 */
+#wheel.sec { padding-top: 24px; padding-bottom: 24px; }
+@media (max-width: 1000px) {
+  .stage { gap: 18px; }
+  #wheel .mas { max-width: 640px; margin: 0 auto 16px; }
 }
+
+/* 導覽列的連結清單：蓋掉全域的 ul、li 樣式（否則會變成直的一排） */
+.nav nav ul { display: flex; gap: 28px; }
+.nav nav li { display: block; padding: 0; border: 0; font-size: inherit; }
+
+/* ==========================================================
+ * 9. 三欄：左＝篩選、中＝轉盤、右＝已排除（三張卡片一樣高）
+ * ========================================================== */
+#wheel.sec { max-width: 1320px; }
+.stage { grid-template-columns: 300px minmax(0, 1fr) 280px; align-items: stretch; }
+.stage .card { display: flex; flex-direction: column; justify-content: center; }
+.stage .excl { justify-content: flex-start; }
+.stage .filters { order: -1; } /* 篩選卡片排到轉盤左邊 */
 
 @media (max-width: 1099px) {
-  main {
-    display: flex;
-    flex-direction: column;
-  }
-  main > header { order: -3; }
-  main > .mas { order: -2; }
-  main > :nth-child(4) { order: -1; }
+  .stage { grid-template-columns: 1fr; }
+  .stage .filters { order: 0; } /* 窄螢幕：轉盤 → 篩選 → 已排除 */
 }
 
-@media (min-width: 1100px) {
-  main {
-    max-width: 1440px;
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr) 280px;
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: 24px;
-    align-items: start;
-  }
-  main > header { grid-area: 1 / 1 / 2 / 4; }
-  main > .mas { grid-area: 2 / 1 / 3 / 4; }
-  main > :nth-child(3) { grid-area: 3 / 1 / 5 / 2; }
-  main > :nth-child(4) {
-    grid-area: 3 / 2 / 5 / 3;
-    position: sticky;
-    top: 16px;
-  }
-  main > :nth-child(5) { grid-area: 3 / 3; }
-  main > :nth-child(6) { grid-area: 4 / 3; }
-  main > :nth-child(3),
-  main > :nth-child(5),
-  main > :nth-child(6) {
-    padding: 24px;
-  }
-  main > :nth-child(4) .wheelwrap {
-    width: min(100%, 640px, max(420px, 100dvh - 100px));
-  }
+/* 導覽列左右對齊轉盤頁的內容寬度（跟下面的卡片同一條邊線） */
+.nav {
+  padding-left: calc((100% - min(100%, 1320px)) / 2 + 24px);
+  padding-right: calc((100% - min(100%, 1320px)) / 2 + 24px);
 }
+
+@media (max-width: 600px) { .nav { padding-left: 14px; padding-right: 14px; } }
+/* 所有頁面的標題區統一：同寬、同字級、同位置 */
+.sec { max-width: 1320px; }
+#wheel .sec-head h1 { font-size: clamp(2rem, 4.6vw, 3rem); }
+.sec-head { grid-template-columns: 1fr minmax(0, 400px); }
