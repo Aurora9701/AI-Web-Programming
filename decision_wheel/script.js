@@ -14,6 +14,8 @@
  *   11. 彩帶特效      抽中時的慶祝動畫
  *   12. 名單與統計    口袋名單、排除、收藏、紀錄的畫面更新
  *   13. 啟動         網頁一開始要做的事
+ *   ＋ 自動對戰      小精靈當裁判
+ *   14. 飯糰店       迷你遊戲
  * 
  * ========================================================================== */
 
@@ -200,9 +202,9 @@ const pick = (array) => array[Math.floor(Math.random() * array.length)];
 const escapeHtml = (text) =>
   String(text).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
-// 依名稱找食物資料；找不到就當成使用者自訂的項目（用 🍽️ 當圖示）
+// 依名稱找食物資料；找不到就當成使用者自訂的項目（沒有圖示）
 const getFood = (name) =>
-  FOODS.find((food) => food[0] === name) || [name, "🍽️", CUSTOM_CATEGORY, 0];
+  FOODS.find((food) => food[0] === name) || [name, "", CUSTOM_CATEGORY, 0];
 
 
 /* ==========================================================================
@@ -413,23 +415,23 @@ function renderFilters() {
 
 // 依目前條件（已選類別、預算、沒被排除）找出所有可以抽的食物名稱
 function getAvailableFoods() {
-  const customList = customFoods.map((name) => [name, "🍽️", CUSTOM_CATEGORY, 0]);
+  const customList = customFoods.map((name) => [name, "", CUSTOM_CATEGORY, 0]);
   return FOODS.concat(customList)
       .filter(([name, , category, price]) => {
       const [, min, max] = budget;
       const categoryOk = selectedCategories.has(category);
       const budgetOk = price === 0 || (price > min && (!max || price <= max)); // 自訂項目價格為 0，不受預算限制
       const notExcluded = !excluded.has(name);
-      const rulesOk = RULES.every(([id, , pass]) => !activeRules.has(id) || pass(name)); // 亮著的條件都要通過
+      const rulesOk = category === CUSTOM_CATEGORY || RULES.every(([id, , pass]) => !activeRules.has(id) || pass(name)); // 亮著的條件都要通過
       return categoryOk && budgetOk && notExcluded && rulesOk;
     })
     .map((food) => food[0]);
 }
 
-// 重新洗牌，從可抽的食物中取最多 10 項放上轉盤，並更新提示文字與按鈕
+// 重新洗牌，把符合條件的食物放上轉盤，並更新提示文字與按鈕
 function rebuildWheel() {
   const available = getAvailableFoods().sort(() => Math.random() - 0.5); // 隨機打亂
-  wheelItems = available.slice(0, 10);
+  wheelItems = [...new Set(available)]; // 符合條件的全部放上轉盤
 
   ui.countText.textContent = available.length
     ? `符合條件 ${available.length} 項，轉盤顯示 ${wheelItems.length} 項`
@@ -505,14 +507,16 @@ function drawWheel() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    if (!wheelItems[i]) continue;
+    // 超過 18 格只畫色塊，結果看彈窗；18 格以內依每格寬度決定字級
+    const fit = radius * 0.6 * slice * 0.9;
+    if (!wheelItems[i] || count > 18) continue;
 
     const food = getFood(wheelItems[i]);
     let label = food[0];
     if (label.length > 6) label = label.slice(0, 5) + "…";
 
     const hubEdge = size * 0.115 + 12;
-    const emojiSize = size * 0.065;
+    const emojiSize = Math.min(size * 0.065, fit * 1.2);
     const emojiX = radius - size * 0.025;
     const textRight = emojiX - emojiSize - 6;
     const maxTextWidth = Math.max(textRight - hubEdge, 20);
@@ -523,7 +527,7 @@ function drawWheel() {
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
 
-    let fontSize = size * 0.05;
+    let fontSize = Math.min(size * 0.05, fit);
     ctx.font = "600 " + fontSize + "px 'Cormorant Garamond', Georgia, 'Songti SC', serif";
     const textWidth = ctx.measureText(label).width;
     if (textWidth > maxTextWidth) {
@@ -821,7 +825,6 @@ ui.soundButton.onclick = () => {
 
 // 背景音樂：使用者第一次點擊或按鍵時自動播放；🎵 按鈕負責「關掉 / 重開」
 ui.bgm.volume = 0.4;
-ui.bgm.loop = true;
 let isBgmOff = false;
 
 function updateMusicUI(isPlaying) {
@@ -899,7 +902,7 @@ $("md").onclick = () => {
   duelBox.innerHTML =
     '<div style="display:flex;justify-content:space-between">' +
     fighters.map((f) => '<div class="fighter" style="width:44%;position:relative">' +
-      '<div class="big">' + getFood(f.name)[1] + "</div>" + escapeHtml(f.name) +
+      '<div class="big">' + (getFood(f.name)[1] || "🍙") + "</div>" + escapeHtml(f.name) +
       '<progress max="100" value="100" style="width:100%"></progress>' +
       '<b style="position:absolute;top:0;left:0;right:0;font-size:1.6rem;color:#e5383b;opacity:0"></b></div>').join("") +
     "</div><p>預備……開打！</p>";
@@ -1083,15 +1086,9 @@ ui.overlay.addEventListener("click", (event) => {
     </svg>`;
   }
 
-  const SHOP_FACES = {
-    idle: '<circle cx="30" cy="38" r="3" fill="#4a423b"/><circle cx="50" cy="38" r="3" fill="#4a423b"/><path d="M33 47 Q40 54 47 47"/>',
-    happy: '<path d="M26 40 Q30 33 34 40"/><path d="M46 40 Q50 33 54 40"/><path d="M31 46 Q40 60 49 46Z" fill="#c98a82"/>',
-    sad: '<circle cx="30" cy="38" r="3" fill="#4a423b"/><circle cx="50" cy="38" r="3" fill="#4a423b"/><path d="M33 52 Q40 45 47 52"/>',
-  };
-
   function say(text, mood = "idle") {
     s$("say").textContent = text;
-    s$("fc").innerHTML = SHOP_FACES[mood];
+    s$("fc").innerHTML = FACES[mood];
     s$("face").classList.remove("hop");
     if (mood === "happy") {
       void s$("face").getBoundingClientRect();
@@ -1421,4 +1418,3 @@ ui.overlay.addEventListener("click", (event) => {
   );
   requestAnimationFrame(loop);
 }
-
