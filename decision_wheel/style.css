@@ -23,7 +23,7 @@
   --shadow-btn-hover: 0 12px 32px rgba(142, 116, 176, 0.38);
 
   --font-serif: 'Cormorant Garamond', Georgia, 'Songti SC', 'Noto Serif TC', serif;
-  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system,
+  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system,sans-serif;
 
   color-scheme: light;
   box-sizing: border-box;
@@ -656,12 +656,77 @@ main { max-width: none; padding: 0 0 56px; }
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.2; }
-.brand-ico { font-size: 1.7rem; }
-.brand small { display: block; font-size: 0.68rem; letter-spacing: 0.28em; color: var(--mute); font-weight: 500; }
-.nav nav { display: flex; gap: 28px; }
-.nav nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
-.nav nav a:hover { color: var(--color-lavender); }
+/* 左上角品牌 Logo：圓框飯糰 + 襯線體主標題 + 寬字距副標題 */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: auto;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+/* 圓形細線外框 */
+.brand-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  flex-shrink: 0;
+  transition: transform 300ms ease, border-color 300ms ease;
+}
+
+.brand:hover .brand-ico {
+  transform: scale(1.04);
+  border-color: var(--color-lavender);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* 主標題：襯線字體、較大字級 */
+.brand-text strong {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+/* 副標題：小字、拉寬字距 */
+.brand small {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.36em;
+  color: var(--mute);
+}
+
+/* 導覽列四個連結的字體設定 */
+.nav nav a {
+  font-family: var(--font-serif); /* 改用襯線體（若想維持黑體可保留 var(--font-sans)） */
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;             /* 字級稍微放大，閱讀更清楚（原本是 0.92rem） */
+  letter-spacing: 0.08em;         /* 增加一點字距，看起來更精緻 */
+  transition: color 300ms ease;
+}
+
+.nav nav a:hover {
+  color: var(--color-lavender);
+}
+
 .header-buttons { display: flex; gap: 8px; }
 .nav #theme, .nav #music, .nav #sound,
 .nav #theme:hover, .nav #music:hover, .nav #sound:hover { position: static; transform: none; width: 38px; height: 38px; }
@@ -669,8 +734,27 @@ main { max-width: none; padding: 0 0 56px; }
 
 /* 每一段：小標、大標、右側說明 */
 .sec { max-width: 1080px; margin: 0 auto; padding: 72px 24px 8px; }
-.eyebrow { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; color: var(--color-lavender); }
-.eyebrow::before { content: ""; width: 36px; border-top: 1px solid currentColor; }
+
+/* 每個區塊上方的小標（含左側橫線） */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 10px;
+  font-family: var(--font-serif); /* 改用襯線體（若想用無襯線黑體可改回 var(--font-sans)） */
+  font-size: 0.92rem;             /* 字級稍微放大（原本是 0.78rem） */
+  font-weight: 600;
+  letter-spacing: 0.22em;         /* 維持寬字距的質感 */
+  color: var(--color-lavender);   /* 文字與橫線顏色 */
+}
+
+/* 左側橫線的長度和粗細 */
+.eyebrow::before {
+  content: "";
+  width: 36px;                    /* 橫線長度 */
+  border-top: 1.5px solid currentColor; /* 橫線粗細（原本是 1px） */
+}
+
 .sec-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px 40px; align-items: end; margin-bottom: 32px; }
 .sec-head h1, .sec-head h2 { margin: 0; padding: 0; font-family: var(--font-serif); font-style: normal; font-weight: 500; font-size: clamp(2rem, 4.6vw, 3rem); line-height: 1.25; color: var(--ink); }
 .sec-head > p { margin: 0; color: var(--mute); font-size: 0.92rem; }
