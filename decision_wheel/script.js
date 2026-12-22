@@ -973,3 +973,452 @@ ui.overlay.addEventListener("click", (event) => {
   }
 });
 
+/* ==========================================================================
+ *  14. 飯糰小精靈的飯糰店（整合模組）
+ * ========================================================================== */
+{
+  const INGREDIENTS = {
+    rice:    { name: "白米", type: "base",    color: "#ffffff", day: 1 },
+    purple:  { name: "紫米", type: "base",    color: "#7a4b7e", day: 2 },
+    tuna:    { name: "鮪魚", type: "filling", color: "#f3dcae", day: 1 },
+    salmon:  { name: "鮭魚", type: "filling", color: "#f08a5d", day: 1 },
+    ume:     { name: "梅子", type: "filling", color: "#c0392b", day: 1 },
+    floss:   { name: "肉鬆", type: "filling", color: "#c98b4a", day: 2 },
+    youtiao: { name: "油條", type: "filling", color: "#e3a23b", day: 2 },
+    radish:  { name: "菜脯", type: "filling", color: "#d9bf52", day: 2 },
+    egg:     { name: "蛋",   type: "filling", color: "#ffd84d", day: 3, cook: true },
+    nori:    { name: "包海苔", type: "finish", color: "#24382c", day: 1 },
+    squeeze: { name: "捏緊",  type: "finish", color: "#e8d9c4", day: 2 },
+  };
+
+  const RECIPES = [
+    { name: "鮪魚飯糰", base: "rice", fill: ["tuna"], finish: "nori", price: 35, day: 1 },
+    { name: "鮭魚飯糰", base: "rice", fill: ["salmon"], finish: "nori", price: 40, day: 1 },
+    { name: "梅子飯糰", base: "rice", fill: ["ume"], finish: "nori", price: 30, day: 1 },
+    { name: "傳統飯糰", base: "purple", fill: ["floss", "youtiao", "radish"], finish: "squeeze", price: 45, day: 2 },
+    { name: "白米油條", base: "rice", fill: ["floss", "youtiao"], finish: "squeeze", price: 40, day: 2 },
+    { name: "加蛋傳統", base: "purple", fill: ["floss", "youtiao", "radish", "egg"], finish: "squeeze", price: 60, day: 3 },
+    { name: "紫米蛋", base: "purple", fill: ["egg", "floss"], finish: "squeeze", price: 50, day: 3 },
+  ];
+
+  const GUESTS = [
+    { kind: "student", patience: 1.0, tip: 0.6 },
+    { kind: "worker", patience: 0.75, tip: 1.5 },
+    { kind: "granny", patience: 1.4, tip: 0.8 },
+  ];
+  const SKINS = ["#f6d3b3", "#e8b98f", "#c98f63", "#f1c9a5"];
+  const SHIRTS = ["#6f9fd8", "#7fb592", "#e5849f", "#9a8bd4", "#eda840", "#5aaeb0"];
+
+  const dayConfig = (day) => ({
+    length: 90,
+    patience: Math.max(16, 34 - day * 3),
+    spawnEvery: Math.max(3.2, 8.5 - day * 1.1),
+    target: 120 + day * 90,
+  });
+
+  const COOK_TIME = 4, BURN_TIME = 9, SEATS = 3;
+  const SAY = {
+    open: ["開店囉！", "客人來了", "今天也要加油"],
+    rush: "尖峰時間！客人會一直來",
+    close: "打烊了，把剩下的客人做完",
+    good: ["謝謝光臨～", "好吃再來喔", "完美", "手速不錯喔"],
+    wrong: "不是這個啦！",
+    left: "客人等不及走掉了⋯",
+    needBase: "要先放飯",
+    done: "已經收尾了，點客人端給他",
+    dup: "這個已經放過了",
+  };
+
+  const s$ = (id) => document.getElementById("shop-" + id);
+  const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const unlocked = (day) => Object.keys(INGREDIENTS).filter((id) => INGREDIENTS[id].day <= day);
+
+  let game = null;
+  let best = 0;
+  try { best = +localStorage.getItem("onigiri-best") || 0; } catch (e) {}
+
+  const newGame = () => ({ day: 1, total: 0, hearts: 3, running: false });
+  const newBoard = () => ({ base: null, fill: [], finish: null });
+
+  function riceSVG(b) {
+    let s = '<svg viewBox="0 0 100 80"><ellipse cx="50" cy="72" rx="44" ry="7" fill="#e9dccb"/>';
+    if (!b.base) return s + "</svg>";
+    const rice = INGREDIENTS[b.base].color;
+    const colors = b.fill.map((f) => INGREDIENTS[f].color);
+    if (b.finish === "nori") {
+      s += `<path d="M50 8C62 8 82 46 82 58C82 68 70 70 50 70S18 68 18 58C18 46 38 8 50 8Z" fill="${rice}" stroke="#d8cbb8" stroke-width="2"/>`;
+      s += `<circle cx="50" cy="40" r="7" fill="${colors[0] || rice}"/>`;
+      s += '<rect x="36" y="50" width="28" height="20" rx="3" fill="#24382c"/>';
+    } else if (b.finish === "squeeze") {
+      s += `<rect x="12" y="34" width="76" height="34" rx="16" fill="${rice}" stroke="#d8cbb8" stroke-width="2"/>`;
+      s += '<ellipse cx="80" cy="51" rx="8" ry="15" fill="#f7efe4"/>';
+      colors.forEach((c, i) => (s += `<circle cx="80" cy="${43 + i * 5}" r="3" fill="${c}"/>`));
+    } else {
+      s += `<ellipse cx="50" cy="56" rx="34" ry="16" fill="${rice}" stroke="#d8cbb8" stroke-width="2"/>`;
+      colors.forEach((c, i) => {
+        const x = 34 + (i % 3) * 16, y = 50 - Math.floor(i / 3) * 8;
+        s += `<rect x="${x - 6}" y="${y - 4}" width="12" height="8" rx="3" fill="${c}" stroke="rgba(0,0,0,.15)"/>`;
+      });
+    }
+    return s + "</svg>";
+  }
+
+  function guestSVG(g, mood) {
+    const mouth = {
+      happy: '<path d="M34 46 Q40 52 46 46"/>',
+      ok: '<path d="M35 47 L45 47"/>',
+      angry: '<path d="M34 49 Q40 43 46 49"/><path d="M31 33 L37 35"/><path d="M49 33 L43 35"/>',
+    }[mood];
+    const hair = {
+      student: '<path d="M20 34 Q20 14 40 14 Q60 14 60 34 L60 28 Q40 22 20 28Z" fill="#33496e"/><rect x="38" y="24" width="28" height="5" rx="2" fill="#33496e"/>',
+      worker: '<path d="M21 36 Q20 16 40 16 Q60 16 59 36 Q56 24 40 24 Q26 24 21 36Z" fill="#2f2a28"/>',
+      granny: '<circle cx="40" cy="14" r="7" fill="#cfc8c2"/><path d="M20 38 Q19 18 40 18 Q61 18 60 38 Q56 26 40 26 Q24 26 20 38Z" fill="#cfc8c2"/>',
+    }[g.kind];
+    const tie = g.kind === "worker" ? '<path d="M40 62 L36 72 L40 86 L44 72Z" fill="#b8323f"/>' : "";
+    return `<svg class="guest" viewBox="0 0 80 90" aria-hidden="true">
+      <path d="M10 90 Q10 62 40 60 Q70 62 70 90Z" fill="${g.shirt}"/>${tie}
+      <circle cx="40" cy="38" r="20" fill="${g.skin}"/>${hair}
+      <circle cx="33" cy="39" r="2.2" fill="#3a2c28"/><circle cx="47" cy="39" r="2.2" fill="#3a2c28"/>
+      <g stroke="#3a2c28" stroke-width="2.2" stroke-linecap="round" fill="none">${mouth}</g>
+    </svg>`;
+  }
+
+  const SHOP_FACES = {
+    idle: '<circle cx="30" cy="38" r="3" fill="#4a423b"/><circle cx="50" cy="38" r="3" fill="#4a423b"/><path d="M33 47 Q40 54 47 47"/>',
+    happy: '<path d="M26 40 Q30 33 34 40"/><path d="M46 40 Q50 33 54 40"/><path d="M31 46 Q40 60 49 46Z" fill="#c98a82"/>',
+    sad: '<circle cx="30" cy="38" r="3" fill="#4a423b"/><circle cx="50" cy="38" r="3" fill="#4a423b"/><path d="M33 52 Q40 45 47 52"/>',
+  };
+
+  function say(text, mood = "idle") {
+    s$("say").textContent = text;
+    s$("fc").innerHTML = SHOP_FACES[mood];
+    s$("face").classList.remove("hop");
+    if (mood === "happy") {
+      void s$("face").getBoundingClientRect();
+      s$("face").classList.add("hop");
+    }
+  }
+
+  const names = (ids) => ids.map((id) => INGREDIENTS[id].name).join(" + ");
+  const recipeText = (r) => names([r.base, ...r.fill, r.finish]);
+
+  function renderBoard() {
+    const b = game.board;
+    s$("riceView").innerHTML = riceSVG(b);
+    const parts = [b.base, ...b.fill, b.finish].filter(Boolean);
+    s$("riceText").textContent = parts.length ? names(parts) + (b.finish ? "，點客人端上去" : "") : "先點一種飯";
+  }
+
+  function addIngredient(id) {
+    if (!game || !game.running) return;
+    const b = game.board;
+    const item = INGREDIENTS[id];
+    if (item.cook) return startEgg();
+    if (b.finish) return fail(SAY.done);
+    if (item.type === "base") {
+      if (b.base) return fail("飯已經放了");
+      b.base = id;
+    } else {
+      if (!b.base) return fail(SAY.needBase);
+      if (item.type === "filling") {
+        if (b.fill.includes(id)) return fail(SAY.dup);
+        b.fill.push(id);
+      } else {
+        b.finish = id;
+      }
+    }
+    playTone(500 + Math.random() * 120, 0.05, 0.06);
+    renderBoard();
+  }
+
+  function startEgg() {
+    const pan = game.pan;
+    if (pan.state === "empty") {
+      pan.state = "cooking";
+      pan.t = 0;
+      playTone(300, 0.15, 0.06);
+    } else {
+      fail("鍋子裡還有東西");
+    }
+    renderPan();
+  }
+
+  s$("pan").onclick = () => {
+    if (!game || !game.running) return;
+    const pan = game.pan, b = game.board;
+    if (pan.state === "burnt") {
+      pan.state = "empty";
+      say("焦掉了，重煎一顆吧", "sad");
+    } else if (pan.state === "done") {
+      if (!b.base) return fail(SAY.needBase);
+      if (b.finish) return fail(SAY.done);
+      if (b.fill.includes("egg")) return fail(SAY.dup);
+      b.fill.push("egg");
+      pan.state = "empty";
+      playTone(620, 0.06, 0.06);
+      renderBoard();
+    } else if (pan.state === "cooking") {
+      return fail("還沒熟");
+    }
+    renderPan();
+  };
+
+  function renderPan() {
+    const pan = game.pan, el = s$("pan");
+    el.className = pan.state;
+    el.style.setProperty("--p", Math.min(100, (pan.t / COOK_TIME) * 100) + "%");
+    s$("panText").textContent = { empty: "煎鍋", cooking: "煎蛋中", done: "熟了！點我", burnt: "焦了！點我清掉" }[pan.state];
+  }
+
+  s$("trash").onclick = () => {
+    if (!game || !game.running) return;
+    game.board = newBoard();
+    renderBoard();
+  };
+
+  function fail(text) {
+    say(text, "sad");
+    playTone(180, 0.12, 0.08);
+  }
+
+  let binOrder = [];
+  const FINISH_KEYS = { nori: "Z", squeeze: "X" };
+  const keyOf = (id) => FINISH_KEYS[id] || (binOrder.indexOf(id) + 1 || "");
+
+  function renderBins() {
+    const ids = unlocked(game.day);
+    binOrder = ids.filter((id) => INGREDIENTS[id].type !== "finish");
+    const groups = [["飯", "base"], ["料", "filling"], ["收尾", "finish"]];
+    s$("bins").innerHTML = groups
+      .map(([label, type]) => {
+        const buttons = ids
+          .filter((id) => INGREDIENTS[id].type === type)
+          .map((id) => {
+            const key = keyOf(id);
+            return `<button type="button" class="bin" data-id="${id}"><i style="background:${INGREDIENTS[id].color}"></i>${INGREDIENTS[id].name}${key ? `<kbd>${key}</kbd>` : ""}</button>`;
+          })
+          .join("");
+        return `<p>${label}</p><div class="row">${buttons}</div>`;
+      })
+      .join("");
+    s$("bins").querySelectorAll(".bin").forEach((btn) => (btn.onclick = () => addIngredient(btn.dataset.id)));
+    s$("pan").hidden = !ids.includes("egg");
+  }
+
+  function spawnGuest() {
+    const free = game.seats.findIndex((s) => !s);
+    if (free < 0) return;
+    const cfg = game.cfg, type = pick(GUESTS);
+    const menu = RECIPES.filter((r) => r.day <= game.day);
+    const fresh = menu.filter((r) => r.day === game.day);
+    const recipe = fresh.length && Math.random() < 0.45 ? pick(fresh) : pick(menu);
+    const max = cfg.patience * type.patience;
+    const guest = { ...type, recipe, max, left: max, skin: pick(SKINS), shirt: pick(SHIRTS), mood: "happy" };
+    game.seats[free] = guest;
+
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "seat";
+    el.style.gridColumn = free + 1;
+    el.innerHTML = `<div class="order">${riceSVG(recipe)}<b>${recipe.name}</b><span class="need">${recipeText(recipe)}</span></div><div class="patience"><div></div></div>${guestSVG(guest, "happy")}`;
+    el.onclick = () => serve(free);
+    guest.el = el;
+    s$("counter").appendChild(el);
+    playTone(880, 0.08, 0.05);
+  }
+
+  function serve(i) {
+    const guest = game.seats[i], b = game.board;
+    if (!guest || !game.running) return;
+    if (!b.finish) return fail(b.base ? "還沒收尾喔" : "手上沒有飯糰");
+    const r = guest.recipe;
+    if (!(b.base === r.base && b.finish === r.finish && sameSet(b.fill, r.fill))) {
+      guest.left -= guest.max * 0.25;
+      guest.el.classList.remove("shake");
+      void guest.el.offsetWidth;
+      guest.el.classList.add("shake");
+      return fail(SAY.wrong + "我要的是" + r.name);
+    }
+    const tip = Math.round(r.price * 0.5 * (guest.left / guest.max) * guest.tip);
+    game.combo++;
+    const bonus = game.combo >= 3 ? (game.combo - 2) * 5 : 0;
+    const earned = r.price + tip + bonus;
+    game.money += earned;
+    game.tips += tip + bonus;
+    game.served++;
+    const pop = document.createElement("span");
+    pop.className = "pop";
+    pop.textContent = "+" + earned;
+    guest.el.appendChild(pop);
+    say(game.combo >= 3 ? `連續 ${game.combo} 單！多 ${bonus} 元` : pick(SAY.good), "happy");
+    [660, 880].forEach((f, k) => setTimeout(() => playTone(f, 0.12, 0.08), k * 90));
+    game.board = newBoard();
+    renderBoard();
+    leave(i, "happy");
+  }
+
+  function leave(i, mood) {
+    const guest = game.seats[i];
+    game.seats[i] = null;
+    if (mood === "angry") {
+      guest.el.querySelector(".guest").outerHTML = guestSVG(guest, "angry");
+      game.hearts--;
+      game.combo = 0;
+      game.lost++;
+      say(SAY.left, "sad");
+      playTone(160, 0.3, 0.1);
+    }
+    guest.el.classList.add("leave");
+    setTimeout(() => guest.el.remove(), 400);
+  }
+
+  function startDay() {
+    game.cfg = dayConfig(game.day);
+    Object.assign(game, {
+      time: game.cfg.length, open: true, rushSaid: false, seats: Array(SEATS).fill(null),
+      spawnIn: 1, board: newBoard(), pan: { state: "empty", t: 0 },
+      money: 0, tips: 0, combo: 0, served: 0, lost: 0, running: true,
+    });
+    s$("counter").innerHTML = "";
+    renderBins();
+    renderBoard();
+    renderPan();
+    renderHud();
+    s$("ov").classList.remove("on");
+    say(pick(SAY.open));
+    last = performance.now();
+  }
+
+  function endDay() {
+    game.running = false;
+    game.total += game.money;
+    const body = `<ul><li>營收 ${game.money} 元（目標 ${game.cfg.target}）</li><li>小費 ${game.tips} 元</li><li>做了 ${game.served} 顆，走掉 ${game.lost} 位客人</li></ul>`;
+    if (game.money < game.cfg.target) return gameOver("房租付不出來，倒店了", body);
+    game.day++;
+    const news = unlocked(game.day).filter((id) => INGREDIENTS[id].day === game.day);
+    const newMenu = RECIPES.filter((r) => r.day === game.day);
+    let extra = "<p>明天客人會更多、更急。</p>";
+    if (newMenu.length) {
+      extra = `<p>明天新菜色：</p><ul>${newMenu.map((r) => `<li>${r.name}：${recipeText(r)}</li>`).join("")}</ul>`;
+      if (news.includes("egg")) extra += "<p>蛋要先按「蛋」下鍋，熟了點煎鍋放上去，太久會焦。</p>";
+    }
+    showOverlay(`第 ${game.day - 1} 天結束`, body + extra, `開始第 ${game.day} 天`, startDay);
+    playTone(784, 0.2, 0.1);
+  }
+
+  function gameOver(title, body) {
+    game.running = false;
+    const isBest = game.total > best;
+    if (isBest) {
+      best = game.total;
+      try { localStorage.setItem("onigiri-best", best); } catch (e) {}
+    }
+    showOverlay(title, body + `<p>撐了 ${game.day} 天，總共賺 ${game.total} 元${isBest ? "，新紀錄！" : `（最高 ${best} 元）`}</p>`, "重新開店", () => {
+      game = newGame();
+      startDay();
+    });
+    say("下次會更好的", "sad");
+  }
+
+  function showOverlay(title, body, buttonText, action) {
+    s$("ovTitle").textContent = title;
+    s$("ovBody").innerHTML = body;
+    s$("ovBtn").textContent = buttonText;
+    s$("ovBtn").onclick = action;
+    s$("ov").classList.add("on");
+  }
+
+  function renderHud() {
+    s$("day").textContent = `第 ${game.day} 天`;
+    s$("money").textContent = `${game.money} / ${game.cfg.target} 元`;
+    s$("hearts").textContent = "♥".repeat(Math.max(0, game.hearts)) + "♡".repeat(3 - Math.max(0, game.hearts));
+    s$("clockBar").style.width = (game.time / game.cfg.length) * 100 + "%";
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (game && game.running) {
+      const cfg = game.cfg;
+      if (game.open) {
+        game.time -= dt;
+        const progress = 1 - game.time / cfg.length;
+        const rush = progress > 0.35 && progress < 0.7;
+        if (rush && !game.rushSaid) { game.rushSaid = true; say(SAY.rush); }
+        game.spawnIn -= dt;
+        if (game.spawnIn <= 0) {
+          spawnGuest();
+          game.spawnIn = cfg.spawnEvery * (0.7 + Math.random() * 0.6) * (rush ? 0.55 : 1);
+        }
+        if (game.time <= 0) { game.time = 0; game.open = false; say(SAY.close); }
+      }
+      game.seats.forEach((guest, i) => {
+        if (!guest) return;
+        guest.left -= dt;
+        const ratio = Math.max(0, guest.left / guest.max);
+        const bar = guest.el.querySelector(".patience div");
+        bar.style.width = ratio * 100 + "%";
+        bar.style.background = ratio > 0.5 ? "var(--ok)" : ratio > 0.25 ? "var(--warn)" : "var(--bad)";
+        const mood = ratio > 0.5 ? "happy" : ratio > 0.25 ? "ok" : "angry";
+        if (mood !== guest.mood) { guest.mood = mood; guest.el.querySelector(".guest").outerHTML = guestSVG(guest, mood); }
+        if (guest.left <= 0) leave(i, "angry");
+      });
+      if (game.hearts <= 0) return gameOver("名聲爛掉，沒人要來了", `<p>今天賺了 ${game.money} 元。</p>`);
+
+      const pan = game.pan;
+      if (pan.state === "cooking" || pan.state === "done") {
+        pan.t += dt;
+        const before = pan.state;
+        if (pan.t >= BURN_TIME) pan.state = "burnt";
+        else if (pan.t >= COOK_TIME) pan.state = "done";
+        if (pan.state !== before) playTone(pan.state === "done" ? 990 : 140, 0.15, 0.08);
+        renderPan();
+      }
+      renderHud();
+      if (!game.open && game.seats.every((s) => !s)) endDay();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // 快捷鍵：在輸入框打字時自動停用，避免誤觸
+  window.addEventListener("keydown", (e) => {
+    if (!game || !game.running || e.repeat || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    const n = +e.key;
+    if (n >= 1 && n <= binOrder.length) addIngredient(binOrder[n - 1]);
+    const finish = Object.keys(FINISH_KEYS).find((id) => FINISH_KEYS[id] === e.key.toUpperCase());
+    if (finish && unlocked(game.day).includes(finish)) addIngredient(finish);
+    const seat = "qwe".indexOf(e.key.toLowerCase());
+    if (seat >= 0) serve(seat);
+    if (e.key === "Backspace") { e.preventDefault(); s$("trash").click(); }
+    if (e.key === " " && !s$("pan").hidden) { e.preventDefault(); s$("pan").click(); }
+  });
+
+  // 初始化開店封面
+  game = newGame();
+  game.cfg = dayConfig(1);
+  game.board = newBoard();
+  game.pan = { state: "empty", t: 0 };
+  game.money = 0;
+  game.time = game.cfg.length;
+  renderBins();
+  renderBoard();
+  renderHud();
+  say("歡迎來到飯糰店！");
+  showOverlay(
+    "飯糰小精靈的飯糰小店",
+    `<p><strong>照著客人點的單子組裝飯糰：</strong></p>
+     <ul>
+     <li>先放飯 → 再放料 → 最後收尾（包海苔或捏緊）</li>
+     <li>做好後點客人端給他</li>
+     </ul>
+     <p><strong>玩法介紹：</strong></p>
+     <p>電腦快捷鍵：數字鍵放料、Z/X 收尾、Q/W/E 給客人</p>
+     <p>也可以選擇直接用滑鼠點擊操作</p>
+     <p><strong>小提示:</strong></p> <em>蛋要先按「蛋」下鍋，熟了點煎鍋放上去，太久會焦</em></p>`,
+     "開店",
+    startDay
+  );
+  requestAnimationFrame(loop);
+}
+
