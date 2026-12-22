@@ -739,30 +739,30 @@ ui.nameInput.onkeydown = (event) => {
   if (event.key === "Enter") addCustomFood(); // 按 Enter 也能送出
 };
 
-// 自訂名單：每項後面有 × 可以刪除
+// 自訂名單：寬版雙欄卡片（左邊帶圖示、右邊圓形 × 刪除鈕）
 function renderCustomList() {
   ui.customBox.innerHTML = customFoods.length
     ? customFoods
-        .map((name, i) => `<span class="tag">${escapeHtml(name)}<button data-i="${i}" aria-label="刪除">×</button></span>`)
+        .map((name, i) => `<span class="tag"><span>${getFood(name)[1]} ${escapeHtml(name)}</span><button data-i="${i}" aria-label="刪除">×</button></span>`)
         .join("")
-    : '<span class="mute" style="font-size:.85rem">還沒有自訂項目</span>';
+    : '<span class="mute" style="font-size:.95rem; grid-column: 1 / -1;">還沒有自訂項目，在上方輸入加入吧！</span>';
 
   ui.customBox.querySelectorAll("button").forEach((button) => {
     button.onclick = () => {
-      customFoods.splice(+button.dataset.i, 1); // 依位置刪除
+      customFoods.splice(+button.dataset.i, 1);
       saveData();
       rebuildWheel();
     };
   });
 }
 
-// 已排除：每項後面有 ↺ 可以恢復
+// 已排除：寬版雙欄卡片（左邊帶圖示、右邊圓形 ↺ 恢復鈕）
 function renderExcludedList() {
   ui.excludedBox.innerHTML = excluded.size
     ? [...excluded]
-        .map((name) => `<span class="tag">${escapeHtml(name)}<button data-n="${escapeHtml(name)}" aria-label="恢復">↺</button></span>`)
+        .map((name) => `<span class="tag"><span>${getFood(name)[1]} ${escapeHtml(name)}</span><button data-n="${escapeHtml(name)}" aria-label="恢復">↺</button></span>`)
         .join("")
-    : '<span class="mute" style="font-size:.85rem">無</span>';
+    : '<span class="mute" style="font-size:.95rem; grid-column: 1 / -1;">目前沒有排除任何食物</span>';
 
   ui.excludedBox.querySelectorAll("button").forEach((button) => {
     button.onclick = () => {
@@ -972,3 +972,4 @@ ui.overlay.addEventListener("click", (event) => {
     duelBox.innerHTML = "";
   }
 });
+
