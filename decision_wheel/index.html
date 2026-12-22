@@ -4,14 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飯糰小精靈的命運轉盤</title>
-    <!-- 載入CSS外觀設定 -->
+
+  <!-- 載入CSS外觀設定 -->
   <link href="style.css" rel="stylesheet" />
 </head>
+
 <body>
   <header class="nav">
     <a class="brand" href="#wheel">
-      <span class="brand-ico">🍙</span>
-      <span>飯糰小精靈<small>命運轉盤</small></span>
+      <span class="brand-ico" aria-hidden="true">🍙</span>
+      <span class="brand-text">
+        <strong>飯糰小精靈</strong>
+        <small>命運轉盤</small>
+      </span> 
     </a>
 
     <!-- ===== nav：頁內導覽，href="#id" 會跳到對應的區塊 ===== -->
@@ -25,13 +30,15 @@
     </nav>
 
     <div class="header-buttons">
-        <button id="theme" aria-label="切換亮暗主題">🌙</button>
-        <button id="music" aria-label="背景音樂開關">🎵</button>
-        <button id="sound" aria-label="音效開關">🔊</button>
-      </div>
+      <button id="theme" aria-label="切換亮暗主題">🌙</button>
+      <button id="music" aria-label="背景音樂開關">🎵</button>
+      <button id="sound" aria-label="音效開關">🔊</button>
+    </div>
   </header>
 
   <main>
+
+    <!-- ===== 區塊 1：命運轉盤 ===== -->
     <section class="sec" id="wheel">
       <div class="sec-head">
         <div>
@@ -93,6 +100,7 @@
     </div>
     </section>
 
+    <!-- ===== 區塊 2 口袋名單：輸入自己想吃的店或食物 ===== -->
     <section class="sec" id="pocket">
       <div class="sec-head"><div>
         <p class="eyebrow">我的口袋名單</p>
@@ -100,7 +108,6 @@
       </div>
         <p>加入自己的口袋名單，下次轉盤就會出現。<br>不想吃的也能排除，會幫你記住。</p>
       </div>
-      <!-- ===== 區塊 1 口袋名單：輸入自己想吃的店或食物 ===== -->
     <section class="card list">
       <p class="label">新增口袋名單</p>
       <div class="row">
@@ -111,6 +118,7 @@
     </section>
     </section>
 
+    <!-- ===== 區塊 3 統計、收藏與最近抽到的紀錄 ===== -->
     <section class="sec" id="log">
       <div class="sec-head"><div>
         <p class="eyebrow">收藏紀錄</p>
@@ -118,7 +126,6 @@
       </div>
         <p>看看自己的命運統計、收藏的店，還有最近抽到什麼。</p>
       </div>
-      <!-- ===== 區塊 2 統計、收藏與最近抽到的紀錄 ===== -->
     <section class="card">
       <p class="label">🏆 命運統計</p>
       <div id="stat" class="mute" style="font-size: 0.92rem"></div>
@@ -128,7 +135,8 @@
       <ul id="hist"></ul>
     </section>
     </section>
-   
+
+    <!-- ===== 區塊 4 怎麼玩 ===== -->
     <section class="sec" id="how">
       <div class="sec-head"><div>
         <p class="eyebrow">怎麼玩</p>
@@ -159,8 +167,8 @@
         </div>
       </div>
     </section>
-  </main>
 
+  </main>
 
     <!-- 結果彈窗：平常隱藏，抽中後由 JS 加上 on 顯示 -->
     <div id="ov">
