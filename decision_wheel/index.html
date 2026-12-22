@@ -5,41 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飯糰小精靈的命運轉盤</title>
     <!-- 載入CSS外觀設定 -->
-  <link rel="stylesheet" href="style.css" />
+  <link href="style.css" rel="stylesheet" />
 </head>
-
 <body>
-  <main>
-    <!-- 標題列與音效開關 -->
-    <header>
-      <h1>飯糰小精靈的命運轉盤</h1>
-      <div class="header-buttons">
+  <header class="nav">
+    <a class="brand" href="#wheel">
+      <span class="brand-ico">🍙</span>
+      <span>飯糰小精靈<small>命運轉盤</small></span>
+    </a>
+
+    <!-- ===== nav：頁內導覽，href="#id" 會跳到對應的區塊 ===== -->
+    <nav>
+      <ul>
+        <li><a href="#wheel">命運轉盤</a></li>
+        <li><a href="#pocket">我的口袋名單</a></li>
+        <li><a href="#log">收藏紀錄</a></li>
+        <li><a href="#how">怎麼玩</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-buttons">
         <button id="theme" aria-label="切換亮暗主題">🌙</button>
         <button id="music" aria-label="背景音樂開關">🎵</button>
         <button id="sound" aria-label="音效開關">🔊</button>
       </div>
-    </header>
+  </header>
 
-    <!-- 飯糰小精靈（SVG 繪製）與對話框；臉上的表情由 JS 寫入 #fc -->
-    <div class="mas">
-      <svg id="face" viewBox="0 0 80 80" style="overflow: visible">
-        <path
-          d="M40 6 C60 6 74 46 74 58 C74 70 60 76 40 76 C20 76 6 70 6 58 C6 46 20 6 40 6Z"
-          fill="#f2ebdf"
-          stroke="#c9bba8"
-          stroke-width="2.5"
-        />
-        <rect x="26" y="52" width="28" height="20" rx="4" fill="#5c6659" opacity=".9" />
-        <circle cx="21" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
-        <circle cx="59" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
-        <g id="fc" stroke="#4a423b" stroke-width="3" stroke-linecap="round" fill="none"></g>
-        <g id="wear"></g>
-      </svg>
-      <div class="bub" id="say"></div>
-    </div>
+  <main>
+    <section class="sec" id="wheel">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">命運轉盤</p>
+          <h1>今天吃什麼，交給飯糰小精靈</h1>
+        </div>
+          <p>先挑條件，再按 GO。<br>轉盤會依你的設定，抽出今天的那一碗。</p>
+      </div>
+      <div class="mas">
+        <svg id="face" viewBox="0 0 80 80" style="overflow: visible">
+          <path
+            d="M40 6 C60 6 74 46 74 58 C74 70 60 76 40 76 C20 76 6 70 6 58 C6 46 20 6 40 6Z"
+            fill="#f2ebdf"
+            stroke="#c9bba8"
+            stroke-width="2.5"
+          />
+          <rect x="26" y="52" width="28" height="20" rx="4" fill="#5c6659" opacity=".9" />
+          <circle cx="21" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
+          <circle cx="59" cy="46" r="5" fill="#e3b7ac" opacity=".7" />
+          <g id="fc" stroke="#4a423b" stroke-width="3" stroke-linecap="round" fill="none"></g>
+        </svg>
+        <div class="bub" id="say"></div>
+      </div>
 
-    <!-- 篩選區：按鈕由 JS 動態產生 -->
-    <div class="card">
+     <div class="stage"> 
+      <!-- 轉盤區：指針（SVG）＋ 轉盤（Canvas）＋ 中央 GO 按鈕 -->
+      <div class="card wheel-card">
+        <div class="wheelwrap">
+        <svg class="ptr" viewBox="0 0 34 44">
+          <path
+            d="M17 44 L2 12 A17 17 0 1 1 32 12 Z"
+            fill="#e07a5f"
+            stroke="#f6f1e9"
+            stroke-width="3"
+            />
+          <circle cx="17" cy="14" r="5" fill="#f6f1e9" />
+        </svg>
+        <canvas id="c"></canvas>
+        <button class="hub" id="go">GO</button>
+        </div>
+        <p class="cnt" id="cnt"></p>
+      </div>
+
+      <!-- 篩選區：按鈕由 JS 動態產生 -->
+    <div class="card filters">
       <p class="label">情境（一鍵套用）</p>
       <div class="chips" id="packs"></div>
       <p class="label">類別（可複選）</p>
@@ -49,26 +86,21 @@
       <p class="label">條件（會記住你的選擇）</p>
       <div class="chips" id="rules"></div>
     </div>
-
-    <!-- 轉盤區：指針（SVG）＋ 轉盤（Canvas）＋ 中央 GO 按鈕 -->
-    <div class="card">
-      <div class="wheelwrap">
-        <svg class="ptr" viewBox="0 0 34 44">
-          <path
-            d="M17 44 L2 12 A17 17 0 1 1 32 12 Z"
-            fill="#e07a5f"
-            stroke="#f6f1e9"
-            stroke-width="3"
-          />
-          <circle cx="17" cy="14" r="5" fill="#f6f1e9" />
-        </svg>
-        <canvas id="c"></canvas>
-        <button class="hub" id="go">GO</button>
-      </div>
-      <p class="cnt" id="cnt"></p>
+    <div class="card excl">
+      <p class="label">已排除（會記住，按 ↺ 可恢復）</p>
+      <div class="chips" id="exc"></div>
     </div>
+    </div>
+    </section>
 
-    <!-- ===== 區塊 1 口袋名單：輸入自己想吃的店或食物 ===== -->
+    <section class="sec" id="pocket">
+      <div class="sec-head"><div>
+        <p class="eyebrow">我的口袋名單</p>
+        <h2>想吃的，都可以放進來</h2>
+      </div>
+        <p>加入自己的口袋名單，下次轉盤就會出現。<br>不想吃的也能排除，會幫你記住。</p>
+      </div>
+      <!-- ===== 區塊 1 口袋名單：輸入自己想吃的店或食物 ===== -->
     <section class="card list">
       <p class="label">新增口袋名單</p>
       <div class="row">
@@ -76,22 +108,59 @@
         <button class="btn" id="add">加入</button>
       </div>
       <div class="chips" id="mine" style="margin-top: 10px"></div>
-        <p class="label">已排除（會記住，按 ↺ 可恢復）</p>
-      <div class="chips" id="exc"></div>
+    </section>
     </section>
 
-      
-    <!-- ===== 區塊 2 統計、收藏與最近抽到的紀錄 ===== -->
+    <section class="sec" id="log">
+      <div class="sec-head"><div>
+        <p class="eyebrow">收藏紀錄</p>
+        <h2>抽過的、愛過的，都記在這</h2>
+      </div>
+        <p>看看自己的命運統計、收藏的店，還有最近抽到什麼。</p>
+      </div>
+      <!-- ===== 區塊 2 統計、收藏與最近抽到的紀錄 ===== -->
     <section class="card">
       <p class="label">🏆 命運統計</p>
-      <p id="grow" class="mute" style="font-size: 0.92rem"></p>
       <div id="stat" class="mute" style="font-size: 0.92rem"></div>
       <p class="label">⭐ 我的收藏</p>
       <ul id="fav"></ul>
       <p class="label">🕘 最近抽到</p>
       <ul id="hist"></ul>
-    </section >
+    </section>
+    </section>
+   
+    <section class="sec" id="how">
+      <div class="sec-head"><div>
+        <p class="eyebrow">怎麼玩</p>
+        <h2>四步驟，輕鬆決定</h2>
+      </div>
+        <p>不用再問「吃什麼都可以」。</p>
+      </div>
+      <div class="steps">
+        <div class="card step">
+          <b>01</b>
+          <h3>選條件</h3>
+          <p>用「情境」一鍵套用，或自己挑類別和預算，再勾掉不吃的東西。條件會幫你記住。</p>
+        </div>
+        <div class="card step">
+          <b>02</b>
+          <h3>按 GO</h3>
+          <p>轉盤轉出今天要吃的，還會送你今日幸運指數和一則加碼任務。</p>
+        </div>
+        <div class="card step">
+          <b>03</b>
+          <h3>不滿意？</h3>
+          <p>按「不要這個」就排除，會記住，之後在「已排除」可以恢復。也可以按「⚔️ 二選一決鬥」，讓兩個食物自動對戰，小精靈當裁判。</p>
+        </div>
+        <div class="card step">
+          <b>04</b>
+          <h3>收藏與找店</h3>
+          <p>喜歡的按 ⭐ 收藏，再用「找附近店家」開地圖。抽過的紀錄都在「收藏紀錄」。</p>
+        </div>
+      </div>
+    </section>
   </main>
+
 
     <!-- 結果彈窗：平常隱藏，抽中後由 JS 加上 on 顯示 -->
     <div id="ov">
@@ -106,8 +175,8 @@
           <button class="btn" id="md">⚔️ 二選一決鬥</button>
           <a class="btn" id="mp" target="_blank" rel="noopener">🗺️ 找附近店家</a>
           <div class="row">
-            <button class="btn alt" id="mx" style="flex: 1">🚫 不要這個</button
-            ><button class="btn alt" id="mf" style="flex: 1">⭐ 收藏</button>
+            <button class="btn alt" id="mx" style="flex: 1">🚫 不要這個</button>
+            <button class="btn alt" id="mf" style="flex: 1">⭐ 收藏</button>
           </div>
           <button class="btn alt" id="mc">關閉</button>
         </div>
